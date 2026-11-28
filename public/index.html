@@ -16,12 +16,12 @@
       --text-muted: #7181a6;
       --border-spec: 1px solid #ffffffb8;
       --shadow-card: 12px 12px 24px #ccd4f0, -12px -12px 24px #ffffff;
-      --shadow-card-sm: 6px 6px 14px #ccd4f0, -6px -6px 14px #ffffff;
-      --shadow-inset: inset 6px 6px 12px #ccd4f0, inset -6px -6px 12px #ffffff;
-      --shadow-inset-deep: inset 8px 8px 16px #c3cce9, inset -6px -6px 12px #ffffff;
-      --cta-grad: linear-gradient(105deg, #43c9ff, #497bff 48%, #9b38ff);
-      --cta-shadow: 0 8px 15px #6b72ed4d, inset 0 2px 2px #ffffff75, inset 0 -3px 5px #5b35dd45;
-      --toggle-grad: linear-gradient(135deg, #48bdff, #873cff);
+      --shadow-card-sm: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-inset: inset 4px 4px 10px #ccd4f0, inset -4px -4px 10px #ffffff;
+      --shadow-inset-deep: inset 6px 6px 14px #c3cce9, inset -4px -4px 10px #ffffff;
+      --cta-grad: linear-gradient(105deg, #1d4ed8, #4338ca 50%, #6d28d9);
+      --cta-shadow: 0 8px 18px rgba(67, 56, 202, 0.35);
+      --toggle-grad: linear-gradient(135deg, #2563eb, #6d28d9);
       --toggle-shadow: 0 4px 10px #7764ff45;
       --ease-recover: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -31,7 +31,7 @@
       margin: 0;
       min-height: 100vh;
       background: var(--bg-surface);
-      color: var(--text-head);
+      color: #0f172a;
       font-family: "Plus Jakarta Sans", "Noto Sans Thai", "Inter", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
@@ -49,81 +49,85 @@
     }
 
     .neu-card-inner {
-      background: var(--bg-surface);
+      background: #ffffff;
+      color: #0f172a;
       border-radius: 16px;
-      border: var(--border-spec);
+      border: 1.5px solid #cbd5e1;
       box-shadow: var(--shadow-card-sm);
     }
 
     .neu-well {
-      background: var(--bg-surface);
+      background: #e2e8f8;
       border-radius: 20px;
-      border: var(--border-spec);
+      border: 1px solid #cbd5e1;
       box-shadow: var(--shadow-inset);
     }
 
     .neu-pill-input {
-      background: var(--bg-surface);
+      background: #ffffff;
       border-radius: 50px;
-      border: var(--border-spec);
-      box-shadow: var(--shadow-inset);
-      color: var(--text-head);
-      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      color: #0f172a;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .neu-pill-input::placeholder { color: var(--text-muted); }
+    .neu-pill-input::placeholder { color: #64748b; }
     .neu-pill-input:focus {
       outline: none;
-      border-color: #497bff80;
-      box-shadow: var(--shadow-inset), 0 0 0 3px #497bff24;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
     }
 
     .neu-textarea {
-      background: var(--bg-surface);
+      background: #ffffff;
       border-radius: 20px;
-      border: var(--border-spec);
-      box-shadow: var(--shadow-inset);
-      color: var(--text-head);
-      transition: box-shadow 0.3s ease;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      color: #0f172a;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
     }
+    .neu-textarea::placeholder { color: #64748b; }
     .neu-textarea:focus {
       outline: none;
-      border-color: #497bff80;
-      box-shadow: var(--shadow-inset), 0 0 0 3px #497bff24;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
     }
 
-    /* 3-Stage Tactile Physics: Wind-up Hover -> 80ms Active Compression -> Cubic-Bezier Recovery */
+    /* High-Contrast Tactile Buttons */
     .neu-btn {
-      background: var(--bg-surface);
+      background: #ffffff;
       border-radius: 50px;
-      border: var(--border-spec);
-      box-shadow: var(--shadow-card-sm);
-      color: var(--text-head);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      color: #0f172a;
       cursor: pointer;
-      transition: transform 0.3s var(--ease-recover), box-shadow 0.3s var(--ease-recover), color 0.2s ease;
+      transition: transform 0.25s var(--ease-recover), box-shadow 0.25s var(--ease-recover), border-color 0.2s ease;
     }
     .neu-btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 8px 10px 20px #c5ceec, -8px -8px 20px #ffffff;
+      border-color: #94a3b8;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
     }
     .neu-btn:active:not(:disabled) {
       transform: scale(0.98);
-      box-shadow: var(--shadow-inset-deep);
+      background: #f8fafc;
       transition-duration: 80ms;
     }
     .neu-btn:focus-visible {
       outline: none;
-      box-shadow: var(--shadow-card-sm), 0 0 0 3px #497bff40;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
     }
     .neu-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .neu-cta {
       background: var(--cta-grad);
       border-radius: 50px;
-      border: 1px solid #ffffff65;
+      border: 1px solid rgba(255, 255, 255, 0.35);
       box-shadow: var(--cta-shadow);
-      color: #ffffff;
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.35);
       cursor: pointer;
-      transition: transform 0.3s var(--ease-recover), box-shadow 0.3s var(--ease-recover), filter 0.2s ease;
+      transition: transform 0.25s var(--ease-recover), box-shadow 0.25s var(--ease-recover), filter 0.2s ease;
     }
     .neu-cta:hover:not(:disabled) {
       transform: translateY(-2px);
@@ -425,56 +429,40 @@
 
         <!-- Drama View (Visual Novel Mode) -->
         <div id="dramaView" class="hidden flex-1 flex flex-col gap-4 min-h-0">
-          <div id="vnStage" class="relative rounded-2xl overflow-hidden flex-1 min-h-[380px] flex items-end justify-center border border-white/70 select-none" style="background: radial-gradient(circle at 50% 28%, #3c2b4f 0%, #231934 55%, #161124 100%);">
-            <img id="stageBgImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-85 transition-opacity duration-500" />
+          <div id="vnStage" class="relative rounded-2xl overflow-hidden flex-1 min-h-[420px] flex items-end justify-center border-2 border-white shadow-inner select-none" style="background: #1e1b2e;">
+            <!-- Story-Related Scene Background Image -->
+            <img id="stageBgImg" src="https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_table.png" alt="Scene background" class="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
 
-            <!-- Cozy Rainy Cafe Ambient Backdrop -->
+            <!-- Subtle Ambient Rain Overlay & Vignette for Depth -->
             <div class="absolute inset-0 pointer-events-none overflow-hidden">
-              <!-- Warm cafe bokeh lights -->
-              <div class="absolute top-8 left-12 w-28 h-28 rounded-full bg-amber-300/20 blur-2xl"></div>
-              <div class="absolute top-14 right-16 w-36 h-36 rounded-full bg-rose-400/15 blur-2xl"></div>
-              <div class="absolute bottom-24 left-1/3 w-44 h-44 rounded-full bg-indigo-400/15 blur-3xl"></div>
-              <!-- Animated rain streaks on cafe window -->
-              <svg class="absolute inset-0 w-full h-full opacity-25" preserveAspectRatio="none" viewBox="0 0 800 450">
-                <line x1="120" y1="0" x2="105" y2="55" stroke="#c7d2fe" stroke-width="1.5" stroke-linecap="round" class="vn-rain-drop" />
-                <line x1="280" y1="-60" x2="265" y2="-5" stroke="#c7d2fe" stroke-width="1.2" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.4s" />
-                <line x1="460" y1="-120" x2="445" y2="-65" stroke="#c7d2fe" stroke-width="1.5" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.9s" />
-                <line x1="640" y1="-30" x2="625" y2="25" stroke="#c7d2fe" stroke-width="1.3" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:1.3s" />
-                <line x1="740" y1="-90" x2="725" y2="-35" stroke="#c7d2fe" stroke-width="1.2" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.7s" />
+              <svg class="absolute inset-0 w-full h-full opacity-20" preserveAspectRatio="none" viewBox="0 0 800 450">
+                <line x1="120" y1="0" x2="105" y2="55" stroke="#e0e7ff" stroke-width="1.5" stroke-linecap="round" class="vn-rain-drop" />
+                <line x1="280" y1="-60" x2="265" y2="-5" stroke="#e0e7ff" stroke-width="1.2" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.4s" />
+                <line x1="460" y1="-120" x2="445" y2="-65" stroke="#e0e7ff" stroke-width="1.5" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.9s" />
+                <line x1="640" y1="-30" x2="625" y2="25" stroke="#e0e7ff" stroke-width="1.3" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:1.3s" />
+                <line x1="740" y1="-90" x2="725" y2="-35" stroke="#e0e7ff" stroke-width="1.2" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.7s" />
               </svg>
             </div>
 
-            <div class="absolute inset-0 bg-gradient-to-t from-[#120e1e]/85 via-[#1e1b2e]/20 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-black/25 pointer-events-none"></div>
 
-            <!-- Mood & Scene Pill + Interactive Mood Switcher -->
-            <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-20">
-              <div class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#1e293b] bg-white/90 backdrop-blur-md shadow-sm flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <!-- Read-Only Story Situation & Automatic Emotion Header -->
+            <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
+              <div class="px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-2" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span id="stageCharName">Character</span>
-                <span class="text-[#7181a6] mx-0.5">/</span>
-                <span id="stageMoodTag" class="capitalize text-[#497bff]">neutral</span>
+                <span class="text-slate-400">•</span>
+                <span id="stageMoodTag" class="text-[#1d4ed8]">neutral</span>
               </div>
 
-              <!-- Quick Emotion Preview Bar -->
-              <div id="moodQuickBar" class="flex items-center gap-1 px-2 py-1 rounded-full bg-white/85 backdrop-blur-md shadow-sm">
-                <button type="button" data-set-mood="neutral" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Neutral">🙂 ปกติ</button>
-                <button type="button" data-set-mood="happy" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Happy">😊 ดีใจ</button>
-                <button type="button" data-set-mood="shy" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Shy">😳 เขิน</button>
-                <button type="button" data-set-mood="pout" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Pout">😤 งอน</button>
-                <button type="button" data-set-mood="sad" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Sad">🥺 เศร้า</button>
-                <button type="button" data-set-mood="surprised" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Surprised">😲 ตกใจ</button>
-              </div>
+              <span id="stageSceneNote" class="px-4 py-1.5 rounded-full text-xs font-medium truncate max-w-md" style="background: rgba(15, 23, 42, 0.9); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.45);"></span>
             </div>
 
-            <div class="absolute top-14 left-4 z-20 max-w-md">
-              <span id="stageSceneNote" class="inline-block px-3.5 py-1 rounded-full text-[11px] text-white/95 bg-black/45 backdrop-blur-md truncate max-w-full"></span>
-            </div>
+            <!-- Uploaded Custom Portrait (animated with breathing & situational mood) -->
+            <img id="stagePortraitImg" src="" alt="Character portrait" class="hidden relative z-10 max-h-[340px] mb-28 object-contain drop-shadow-2xl vn-rig-root" />
 
-            <!-- Uploaded Custom Portrait (also animated with breathing & mood glow) -->
-            <img id="stagePortraitImg" src="" alt="Character portrait" class="hidden relative z-10 max-h-[340px] mb-24 object-contain drop-shadow-2xl vn-rig-root cursor-pointer" />
-
-            <!-- Built-in Live2D-Style Expressive Anime Character Rig -->
-            <div id="stagePortraitFallback" class="relative z-10 mb-20 flex flex-col items-center justify-end cursor-pointer" title="คลิกที่ตัวละครเพื่อทักทายหรือเปลี่ยนอารมณ์">
+            <!-- Built-in Live2D-Style Expressive Anime Character Rig (100% Driven by Story Flow) -->
+            <div id="stagePortraitFallback" class="relative z-10 mb-24 flex flex-col items-center justify-end">
               <div id="liveAnimeRig" class="vn-rig-root relative w-[270px] h-[300px]" data-mood="neutral" data-talking="false">
 
                 <!-- Floating Mood Particles -->
@@ -678,19 +666,19 @@
               </div>
             </div>
 
-            <!-- Visual Novel Dialogue Overlay -->
-            <div class="absolute bottom-4 left-4 right-4 z-20 rounded-2xl p-4 bg-white/92 backdrop-blur-md border border-white shadow-lg space-y-2.5">
-              <div class="flex items-center justify-between">
+            <!-- High-Contrast Solid Visual Novel Dialogue Box -->
+            <div class="absolute bottom-4 left-4 right-4 z-20 rounded-2xl p-4 space-y-2" style="background: #ffffff; color: #0f172a; border: 2px solid #cbd5e1; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.55);">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
                 <div class="flex items-center gap-2">
-                  <span id="dramaSpeaker" class="text-xs font-bold text-[#497bff]">—</span>
-                  <span id="dramaTypingBadge" class="hidden text-[11px] font-medium text-indigo-500 animate-pulse">กำลังพูด...</span>
+                  <span id="dramaSpeaker" class="text-xs font-extrabold uppercase tracking-wide" style="color: #1d4ed8;">—</span>
+                  <span id="dramaTypingBadge" class="hidden text-[11px] font-semibold text-indigo-600 animate-pulse">กำลังพูด...</span>
                 </div>
-                <button id="dramaSpeakBtn" class="neu-btn px-3 py-1 text-xs font-medium flex items-center gap-1.5 hidden">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                  <span>Play voice</span>
+                <button id="dramaSpeakBtn" class="neu-btn px-3.5 py-1 text-xs font-semibold flex items-center gap-1.5 hidden" style="background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8;">
+                  <svg class="w-3.5 h-3.5 text-[#1d4ed8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                  <span>ฟังเสียงพูด</span>
                 </button>
               </div>
-              <p id="dramaDialogueText" class="text-sm leading-relaxed text-[#1e293b] max-h-32 overflow-y-auto whitespace-pre-wrap"></p>
+              <div id="dramaDialogueText" class="text-[15px] font-medium leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap" style="color: #0f172a;"></div>
             </div>
           </div>
 
@@ -1031,23 +1019,32 @@
       $("dramaView").classList.toggle("hidden", state.viewMode !== "drama");
       $("novelView").classList.toggle("hidden", state.viewMode !== "novel");
 
-      // Update Drama Visual Novel stage (skip empty assistant messages so stage never blanks out)
+      // Update Drama Visual Novel stage (100% situation-driven mood & background)
       const lastAssistant = [...state.messages]
         .reverse()
         .find((m) => m.role === "assistant" && m.content && String(m.content).trim().length > 0);
-      const currentMood = state.overrideMood || lastAssistant?.mood_tag || session.current_mood || "neutral";
+      const baseMood = lastAssistant?.mood_tag || session.current_mood || "neutral";
+      const currentMood = inferSituationalMood(lastAssistant?.content || "", baseMood);
       const portraitUrl = char.expressions?.[currentMood] || char.expressions?.neutral || "";
 
+      const MOOD_LABELS_TH = {
+        neutral: "ปกติ (Neutral)",
+        happy: "ยิ้มแย้ม/ดีใจ (Happy)",
+        shy: "เขินอาย (Shy)",
+        pout: "งอน/ค้อน (Pout)",
+        sad: "เศร้า/อ่อนไหว (Sad)",
+        surprised: "ตกใจ (Surprised)"
+      };
+
       $("stageCharName").textContent = char.name;
-      $("stageMoodTag").textContent = currentMood;
+      $("stageMoodTag").textContent = MOOD_LABELS_TH[currentMood] || currentMood;
       $("stageSceneNote").textContent = session.scene_note || char.scenario_prompt || "";
 
-      if (char.background_url) {
-        $("stageBgImg").src = char.background_url;
-        $("stageBgImg").classList.remove("hidden");
-      } else {
-        $("stageBgImg").classList.add("hidden");
+      const activeSceneUrl = resolveStorySceneUrl(char, session, lastAssistant);
+      if ($("stageBgImg").getAttribute("src") !== activeSceneUrl) {
+        $("stageBgImg").src = activeSceneUrl;
       }
+      $("stageBgImg").classList.remove("hidden");
 
       updateLiveCharacterEmotion(currentMood);
 
@@ -1063,18 +1060,18 @@
 
       if (state.streaming && state.messages[state.messages.length - 1]?.role === "assistant" && !state.messages[state.messages.length - 1]?.content) {
         $("dramaSpeaker").textContent = char.name;
-        $("dramaDialogueText").textContent = "กำลังคิดคำตอบ...";
+        $("dramaDialogueText").innerHTML = `<span style="color:#475569;font-style:italic;">กำลังคิดคำตอบ...</span>`;
         $("dramaTypingBadge").classList.remove("hidden");
         $("dramaSpeakBtn").classList.add("hidden");
       } else if (lastAssistant) {
         $("dramaSpeaker").textContent = char.name;
-        $("dramaDialogueText").textContent = lastAssistant.content;
+        $("dramaDialogueText").innerHTML = formatDialogueHtml(lastAssistant.content);
         $("dramaTypingBadge").classList.toggle("hidden", !state.streaming);
         $("dramaSpeakBtn").classList.toggle("hidden", state.streaming || !lastAssistant.id);
         $("dramaSpeakBtn").onclick = () => playVoice(lastAssistant.id, $("dramaSpeakBtn"));
       } else {
         $("dramaSpeaker").textContent = "Prologue";
-        $("dramaDialogueText").textContent = char.scenario_prompt || `Start talking with ${char.name}...`;
+        $("dramaDialogueText").innerHTML = formatDialogueHtml(char.scenario_prompt || `Start talking with ${char.name}...`);
         $("dramaTypingBadge").classList.add("hidden");
         $("dramaSpeakBtn").classList.add("hidden");
       }
@@ -1132,6 +1129,46 @@
       }
     }
 
+    const STORY_SCENES = {
+      cafe_rain: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_rain.png",
+      cafe_table: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_table.png",
+      cafe_evening: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_evening.png",
+      street_rain: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/street_rain.png"
+    };
+
+    function resolveStorySceneUrl(char, session, lastAssistant) {
+      const contextText = `${session?.scene_note || ""} ${lastAssistant?.content || ""} ${char?.scenario_prompt || ""}`;
+      if (/ถนน|หน้าร้าน|กางร่ม|เดินตากฝน|เดินออก|ทางเดิน|ฟุตบาท/.test(contextText)) {
+        return STORY_SCENES.street_rain;
+      }
+      if (/ค่ำ|มืด|ดึก|ปิดร้าน|แสงเทียน|กลางคืน|หัวค่ำ/.test(contextText)) {
+        return STORY_SCENES.cafe_evening;
+      }
+      if (/โต๊ะ|แก้วลาเต้|ฟองนม|ผ้าขนหนู|นั่งพัก|จิบ|ดื่ม|กุมมือ|จับมือ|โน้มตัว/.test(contextText)) {
+        return STORY_SCENES.cafe_table;
+      }
+      return char?.background_url || STORY_SCENES.cafe_rain;
+    }
+
+    function inferSituationalMood(text, fallbackMood = "neutral") {
+      if (fallbackMood && fallbackMood !== "neutral" && MOODS.includes(fallbackMood)) {
+        return fallbackMood;
+      }
+      const sample = String(text || "");
+      if (!sample) return fallbackMood || "neutral";
+      if (/เขิน|แก้มแดง|แดงระเรื่อ|แดงจัด|หลบสายตา|ใจเต้น|สั่นพร่า|เม้มริมฝีปาก|อาย/.test(sample)) return "shy";
+      if (/งอน|ค้อน|แก้มป่อง|แกล้งดุ|ทำเป็นดุ|บ่นอุบ|เชิดหน้า/.test(sample)) return "pout";
+      if (/ตกใจ|ชะงัก|เบิกตากว้าง|สะดุ้ง|สำลัก|คาดไม่ถึง/.test(sample)) return "surprised";
+      if (/เศร้า|น้ำตา|ร้องไห้|เหงา|น้อยใจ|เสียงสั่นเครือ/.test(sample)) return "sad";
+      if (/ยิ้ม|หัวเราะ|ดีใจ|มีความสุข|ตาเป็นประกาย|เอ็นดู/.test(sample)) return "happy";
+      return fallbackMood || "neutral";
+    }
+
+    function formatDialogueHtml(rawText) {
+      const safe = escapeHtml(rawText || "");
+      return safe.replace(/\*([^*]+)\*/g, '<span style="color:#475569;font-style:italic;font-weight:400;">*$1*</span>');
+    }
+
     function setCharacterTalking(isTalking) {
       const rig = $("liveAnimeRig");
       if (rig) rig.dataset.talking = isTalking ? "true" : "false";
@@ -1143,14 +1180,6 @@
       const rig = $("liveAnimeRig");
       if (!rig) return;
       rig.dataset.mood = cleanMood;
-
-      // Highlight active mood chip
-      document.querySelectorAll(".mood-chip").forEach((btn) => {
-        const active = btn.dataset.setMood === cleanMood;
-        btn.className = active
-          ? "mood-chip px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#497bff] text-white shadow-sm transition"
-          : "mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition";
-      });
 
       // Toggle floating mood particles
       document.querySelectorAll(".mood-fx").forEach((el) => el.classList.add("hidden"));
@@ -1237,7 +1266,6 @@
       const text = String(rawText || "").trim();
       if (!text || state.streaming || !state.activeSessionId) return;
 
-      state.overrideMood = null;
       state.streaming = true;
       $("sendBtn").disabled = true;
       $("chatInput").value = "";
@@ -1275,7 +1303,10 @@
               $("recallMetric").textContent = `${evt.recalled_count} hits`;
             } else if (evt.type === "delta") {
               tempAssistant.content += evt.text;
-              $("dramaDialogueText").textContent = tempAssistant.content;
+              $("dramaDialogueText").innerHTML = formatDialogueHtml(tempAssistant.content);
+              const liveMood = inferSituationalMood(tempAssistant.content, "neutral");
+              tempAssistant.mood_tag = liveMood;
+              updateLiveCharacterEmotion(liveMood);
               if (state.viewMode === "novel") renderStage();
             } else if (evt.type === "done") {
               tempAssistant.id = evt.message_id;
@@ -1310,20 +1341,6 @@
         $("sendBtn").disabled = false;
       }
     }
-
-    // Wire up quick emotion preview buttons & character click reaction
-    document.querySelectorAll(".mood-chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.overrideMood = btn.dataset.setMood;
-        renderStage();
-      });
-    });
-
-    $("stagePortraitFallback")?.addEventListener("click", () => {
-      const idx = MOODS.indexOf($("liveAnimeRig")?.dataset.mood || "neutral");
-      state.overrideMood = MOODS[(idx + 1) % MOODS.length];
-      renderStage();
-    });
 
     // Event Wiring
     $("pinForm").addEventListener("submit", async (e) => {
