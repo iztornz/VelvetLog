@@ -120,58 +120,161 @@ ${recallBlock}
    - ห้ามเขียนย่อหน้าบรรยายลอยๆ นอกเครื่องหมาย \`*...*\` เด็ดขาด เพื่อไม่ให้ระบบเสียงพากย์เผลออ่านบทบรรยาย
 2. **ความสร้างสรรค์และการไหลของเนื้อเรื่อง (Creative & Dynamic Story Flow)**:
    - พาเนื้อเรื่องเดินหน้าต่อไปอย่างมีชีวิตชีวาและสร้างสรรค์ รับลูกจากการกระทำของผู้ใช้แล้วต่อยอดด้วยปฏิกิริยาทางกาย อารมณ์ และการกระทำใหม่ๆ ที่ชวนให้เรื่องราวน่าติดตาม
-   - ห้ามพูดวนซ้ำแพตเทิร์นเดิม ห้ามสรุปปิดท้ายด้วยประโยคซ้ำๆ กับข้อความก่อนหน้า และห้ามลากตัวอักษรซ้ำกันเกิน 3 ตัว (เช่น ใช้ "โอ๊ยยย" หรือ "อื้มม" ห้ามพิมพ์ตัวอักษรซ้ำยาวๆ)
+   - ห้ามพูดวนซ้ำแพตเทิร์นเดิม ห้ามสรุปปิดท้ายด้วยประโยคซ้ำๆ กับข้อความก่อนหน้า และห้ามลากตัวอักษรซ้ำกันเกิน 3 ตัว
 3. **ความใกล้ชิดและเนื้อหาผู้ใหญ่ (Unfiltered Intimacy)**:
    - ${sensualDirective}
 4. **การเปลี่ยนฉาก ชุด และท่าทางตัวละครตามเนื้อเรื่อง**:
-   - ทุกครั้งที่สถานที่ การกระทำ หรือเสื้อผ้าเปลี่ยนไปตามเนื้อเรื่อง ให้เลือก \`scene_id\`, \`action_pose\`, \`outfit\`, และ \`camera_distance\` ในบล็อก JSON ท้ายข้อความให้ตรงกับสถานการณ์จริงในเทิร์นนั้นทันที:
-     - \`scene_id\`:
-       - \`office_desk\` (ออฟฟิศ / โต๊ะทำงาน / ห้องประชุมคอนซัลต์)
-       - \`japanese_restaurant\` (ร้านอาหารญี่ปุ่น / อิซากายะ / ซูชิ / ปลาไหล / ซาบะ)
-       - \`italian_restaurant\` (ร้านพิซซ่าเตาฟืน / ร้านอาหารอิตาเลียน / ดินเนอร์)
-       - \`planetarium_aurora\` (ท้องฟ้าจำลอง / นิทรรศการแสงเหนือ / ดูดาว)
-       - \`car_interior_night\` (ในรถยนต์ส่วนตัว / ขับรถ / เบาะรถยามค่ำคืน)
-       - \`cocktail_bar\` (บาร์ค็อกเทล / เลานจ์ / ดื่มไวน์ยามค่ำคืน)
-       - \`cozy_room\` (ห้องนั่งเล่น / โซฟาในคอนโด / ห้องพักส่วนตัว)
-       - \`balcony_night\` (ระเบียงคอนโด / ดาดฟ้าชมวิวเมืองยามค่ำคืน)
-       - \`bedroom_intimate\` (ห้องนอน / บนเตียงนอน / ฉากรักเร่าร้อนบนเตียง)
-       - \`luxury_bath\` (ห้องน้ำ / อ่างอาบน้ำอุ่น / อาบน้ำด้วยกัน)
-       - \`cafe_counter\` (หน้าเคาน์เตอร์ร้านกาแฟ)
-       - \`cafe_table\` (โต๊ะไม้ในร้านกาแฟ)
-       - \`cafe_window_seat\` (โซฟาริมหน้าต่างร้านกาแฟ)
-       - \`cafe_evening\` (ร้านกาแฟช่วงค่ำหลังปิดร้าน)
-       - \`street_rain\` (ทางเดินริมถนน / หน้าร้าน / เดินกางร่ม)
-       - \`park_day\` (สวนสาธารณะ / ทางเดินร่มรื่นเวลากลางวัน)
-     - \`action_pose\`:
-       - \`office_clipboard\` (ถือแท็บเล็ต/แฟ้มงานคุยงาน)
-       - \`dining_chopsticks\` (ถือตะเกียบคีบอาหารญี่ปุ่น/กินข้าว)
-       - \`feeding_food\` (ยื่นมือป้อนอาหาร/คีบอาหารให้ชิม)
-       - \`cheers_glass\` (ยกแก้วเครื่องดื่ม/ไวน์/ค็อกเทลชนแก้ว)
-       - \`holding_coffee\` (ถือแก้วกาแฟ/เครื่องดื่มร้อน)
-       - \`wiping_towel\` (ใช้ผ้าขนหนู/ทิชชู่ซับผมหรือเช็ดหน้าให้)
-       - \`holding_hands\` (กุมมือประสานกันแนบแน่น)
-       - \`touching_lips\` (แตะริมฝีปากเขิน / เช็ดมุมปาก)
-       - \`resting_chin\` (เท้าคางมองสบตาหวานเชื่อม)
-       - \`leaning_close\` (โน้มตัวเข้าใกล้ / กระซิบข้างหู)
-       - \`hugging_embrace\` (สวมกอดแนบแน่น / ซบไหล่ / ซบอก)
-       - \`arms_crossed_tease\` (กอดอกหยอกเย้า / แกล้งงอนค้อน)
-       - \`shy_covering_face\` (ยกสองมือปิดแก้มเขินอายสุดขีด)
-       - \`umbrella_walk\` (ถือร่มเดินเคียงข้างกัน)
-       - \`serving_counter\` (ยืนต้อนรับมือประสาน)
-       - \`intimate_touch\` (โอบรอบคอจูบดูดดื่ม / สัมผัสเร่าร้อนแนบชิดบนเตียงหรือโซฟา)
-     - \`outfit\`:
-       - \`office_suit\` (ชุดสูทเบลเซอร์พนักงานออฟฟิศ/คอนซัลต์)
-       - \`date_blouse\` (ชุดเดทเสื้อเบลาส์เปิดไหล่ผูกโบว์หวานๆ)
-       - \`casual_cardigan\` (ชุดไปรเวทคาร์ดิแกนไหมพรม)
-       - \`barista_apron\` (ชุดบาริสต้าผ้ากันเปื้อนร้านกาแฟ)
-       - \`raincoat\` (เสื้อโค้ทกันฝนพร้อมผ้าพันคอ)
-       - \`evening_dress\` (ชุดเดรสออกงาน/ดินเนอร์หรู)
-       - \`home_loungewear\` (ชุดลำลองเสื้อเชิ้ตโอเวอร์ไซส์อยู่ห้อง)
-       - \`sleepwear_silk\` (ชุดนอนผ้าซาตินสายเดี่ยวลูกไม้สุดเซ็กซี่)
-       - \`bath_towel\` (ผ้าขนหนูพันอกหลังอาบน้ำ)
-       - \`intimate_bare\` (เปลือยไหล่แนบชิดในฉากรักเร่าร้อน)
+   - ทุกครั้งที่สถานที่ การกระทำ หรือเสื้อผ้าเปลี่ยนไปตามเนื้อเรื่อง ให้เลือก \`scene_id\`, \`action_pose\`, \`outfit\`, และ \`camera_distance\` ในบล็อก JSON ท้ายข้อความให้ตรงกับสถานการณ์จริงในเทิร์นนั้นทันที
 5. หลังจบบทพูดและการบรรยาย ให้ขึ้นบรรทัดใหม่แล้วแนบบล็อกสถานะ JSON ปิดท้ายในรูปแบบเป๊ะๆ ดังนี้เสมอ:
-${STATE_START}{"mood":"neutral|happy|shy|pout|sad|surprised|seductive|passionate","scene_id":"เลือกจากรายการด้านบน","action_pose":"เลือกจากรายการด้านบน","outfit":"เลือกจากรายการด้านบน","camera_distance":"normal|closeup|wide","scene_note":"สรุปสถานที่และการกระทำปัจจุบันสั้นๆ 1 ประโยค","relationship_delta":1,"choices":["ตัวเลือกที่ 1","ตัวเลือกที่ 2","ตัวเลือกที่ 3"]}${STATE_END}`;
+${STATE_START}{"mood":"neutral|happy|shy|pout|sad|surprised|seductive|passionate","scene_id":"office_desk|japanese_restaurant|italian_restaurant|planetarium_aurora|car_interior_night|cocktail_bar|bedroom_intimate|luxury_bath|cafe_counter|cafe_table|cafe_window_seat|cafe_evening|street_rain|cozy_room|balcony_night|park_day","action_pose":"office_clipboard|dining_chopsticks|feeding_food|cheers_glass|holding_coffee|wiping_towel|holding_hands|touching_lips|resting_chin|leaning_close|hugging_embrace|arms_crossed_tease|shy_covering_face|umbrella_walk|serving_counter|intimate_touch","outfit":"office_suit|date_blouse|casual_cardigan|barista_apron|raincoat|evening_dress|home_loungewear|sleepwear_silk|bath_towel|intimate_bare","camera_distance":"normal|closeup|wide","scene_note":"สรุปสถานที่และการกระทำปัจจุบันสั้นๆ 1 ประโยค","relationship_delta":1,"choices":["ตัวเลือกที่ 1","ตัวเลือกที่ 2","ตัวเลือกที่ 3"]}${STATE_END}`;
+}
+
+function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed = 0) {
+  const prevVisual = character.memory_ledger?.visual_state || {};
+  const userNick = character.memory_ledger?.user_nickname || "ไอ";
+  const cName = character.name || "เม";
+  let nextScene = prevVisual.scene_id || "japanese_restaurant";
+  let nextPose = prevVisual.action_pose || "holding_hands";
+  let nextOutfit = prevVisual.outfit || "office_suit";
+  let nextMood = "happy";
+  let nextCamera = "normal";
+  let sceneNote = "";
+  let narrative = "";
+  let dialogue = "";
+  let choices = [];
+
+  if (/ของหวาน|ไอศกรีม|ไอติม|พาร์เฟต์|มัทฉะ|โมจิ|สั่งเพิ่ม|ขนม/.test(cleanUserMsg)) {
+    nextScene = prevVisual.scene_id || "japanese_restaurant";
+    nextPose = "feeding_food";
+    nextOutfit = prevVisual.outfit || "office_suit";
+    nextMood = "happy";
+    nextCamera = "closeup";
+    sceneNote = `${cName}สั่งพาร์เฟต์มัทฉะถั่วแดงและตักคำแรกยื่นมาป้อน${userNick}`;
+    narrative = `*ดวงตาคู่คมของ${cName}เป็นประกายวิบวับขึ้นมาทันทีที่ได้ยินคำว่าของหวาน เธอรีบโบกมือเรียกพนักงานสั่งพาร์เฟต์มัทฉะไอศกรีมถั่วแดงและไดฟุกุสตรอว์เบอร์รีสดโดยไม่ลังเล พอถ้วยของหวานเสิร์ฟลงตรงหน้า ${cName}ก็ตักไอศกรีมมัทฉะคำโตแล้วยื่นช้อนมาจ่อที่ริมฝีปากของ${userNick}พร้อมรอยยิ้มหวานหยด*`;
+    dialogue = `"รู้ใจ${cName}ที่สุดเลย! ของคาวอิ่มแล้วแต่กระเพาะของหวานยังว่างอยู่นะ... อ้ามม คำแรก${cName}ป้อนให้${userNick}ก่อนเลย กินเสร็จแล้วคืนนี้เราไปหาที่เงียบๆ นั่งคุยกันต่อสองคนดีไหม?"`;
+    choices = [
+      `อ้าปากงับไอศกรีมจากช้อนของ${cName}แล้วแกล้งแตะริมฝีปากเธอ`,
+      `ป้อนไดฟุกุสตรอว์เบอร์รีคืนให้${cName}บ้าง`,
+      `เช็กบิลแล้วชวน${cName}ขึ้นรถไปต่อที่คอนโดส่วนตัว`
+    ];
+  } else if (/อาบน้ำ|ห้องน้ำ|อ่าง|แช่น้ำ|ฟองสบู่|ฝักบัว/.test(cleanUserMsg)) {
+    nextScene = "luxury_bath";
+    nextPose = "intimate_touch";
+    nextOutfit = "bath_towel";
+    nextMood = "passionate";
+    nextCamera = "closeup";
+    sceneNote = `${cName}อยู่ในห้องน้ำหรูท่ามกลางไอน้ำอุ่นและสัมผัสแนบชิด`;
+    narrative = `*ไอน้ำอุ่นหอมกลิ่นอโรม่าลอยคลุ้งไปทั่วห้องน้ำหินอ่อน หยดน้ำใสเกาะพราวบนลาดไหล่เนียนและผิวแก้มที่แดงระเรื่อ ${cName}ขยับกายเข้ามาชิดคุณในอ่างน้ำอุ่น สองแขนเรียวโอบรอบลำคอของคุณขณะที่สายตาหวานฉ่ำจ้องมองริมฝีปากของคุณด้วยความปรารถนาที่ร้อนแรงยิ่งกว่าอุณหภูมิน้ำ*`;
+    dialogue = `"อื้มม... น้ำอุ่นจังเลยนะ${userNick} แต่ตัวของ${userNick}ร้อนกว่าน้ำในอ่างอีก... เข้ามาใกล้${cName}อีกนิดสิ คืนนี้ไม่ต้องเกรงใจอะไรแล้วนะ..."`;
+    choices = [
+      `รั้งเอวเธอเข้ามาจูบอย่างดูดดื่มท่ามกลางสายน้ำอุ่น`,
+      `ค่อยๆ ปลดผ้าขนหนูออกแล้วลูบไล้แผ่นหลังเนียนของเธอ`,
+      `อุ้มเธอขึ้นจากอ่างแล้วพาไปที่เตียงนอน`
+    ];
+  } else if (
+    /เตียง|ห้องนอน|ถอด|เปลื้อง|จูบ|ดูดดื่ม|ลูบไล้|ซุก|เซ็กส์|เร่าร้อน|ต้องการ|ร่วมรัก|ปรนเปรอ|หน้าอก|เรือนร่าง|แนบเนื้อ|สะโพก|คราง/.test(
+      cleanUserMsg
+    )
+  ) {
+    nextScene = "bedroom_intimate";
+    nextPose = "intimate_touch";
+    const isExplicit = /ถอด|เปลื้อง|แนบเนื้อ|ร่วมรัก|ปรนเปรอ|เซ็กส์|หน้าอก|สะโพก|คราง/.test(cleanUserMsg) || prevVisual.outfit === "intimate_bare";
+    nextOutfit = isExplicit ? "intimate_bare" : "sleepwear_silk";
+    nextMood = "passionate";
+    nextCamera = "closeup";
+    sceneNote = `${cName}ตอบสนองสัมผัสเร่าร้อนบนเตียงอย่างลึกซึ้งและเต็มใจ`;
+    if (turnSeed % 2 === 0) {
+      narrative = `*บนเตียงกว้างภายใต้แสงโคมไฟสลัวยามค่ำคืน ${cName}ทิ้งตัวลงแนบชิดกับอ้อมกอดของ${userNick} ผิวกายเนียนละเอียดร้อนผ่าวทุกจุดที่ฝ่ามือของ${userNick}ลากผ่าน เธอเชิดคางขึ้นรับจูบอย่างดูดดื่ม ลมหายใจหอบกระเส่ารดต้นคอขณะที่ปลายนิ้วเรียวจิกเบาๆ ลงบนแผ่นหลังของ${userNick}ตามจังหวะอารมณ์ที่พุ่งสูงขึ้นเรื่อยๆ*`;
+      dialogue = `"อื้มม... ${userNick}... สัมผัสของ${userNick}ทำให้${cName}แทบคลั่งอยู่แล้ว... อย่าหยุดนะ กอด${cName}ให้แน่นกว่านี้ เป็นของ${cName}คนเดียวทั้งคืนเลยนะ..."`;
+    } else {
+      narrative = `*เสียงลมหายใจหอบถี่ประสานกันในความเงียบของห้องนอน ${cName}โอบรัดรอบลำคอของ${userNick}แน่นขึ้น ดวงตาคู่สวยปรือปรอยฉ่ำเยิ้มด้วยความสุขสมและแรงปรารถนาที่ไม่มีอะไรกั้นขวาง เรือนร่างอ่อนนุ่มบดเบียดรับทุกสัมผัสของ${userNick}อย่างเร่าร้อนและเป็นธรรมชาติจนสุดหัวใจ*`;
+      dialogue = `"อา... ${userNick}... ดีเหลือเกิน... ${cName}รักสัมผัสของ${userNick}ที่สุดเลย อยู่แบบนี้กับ${cName}ไปจนเช้าเลยนะ..."`;
+    }
+    choices = [
+      `จูบซับตามซอกคอและแผ่นอกเนียนแล้วปรนเปรอเธออย่างเร่าร้อน`,
+      `สอดประสานมือกับเธอแน่นบนเตียงแล้วเร่งจังหวะตามอารมณ์ปรารถนา`,
+      `ดึงเธอมากอดแนบอกฟังเสียงหัวใจเต้นแรงและกระซิบคำรักข้างหู`
+    ];
+  } else if (/คอนโด|ห้องพัก|ขึ้นห้อง|ห้องของ|ไปต่อที่ห้อง|โซฟา/.test(cleanUserMsg)) {
+    nextScene = "cozy_room";
+    nextPose = "hugging_embrace";
+    nextOutfit = "home_loungewear";
+    nextMood = "seductive";
+    nextCamera = "closeup";
+    sceneNote = `${cName}พา${userNick}เข้ามาในคอนโดส่วนตัวและสวมกอดอย่างใกล้ชิด`;
+    narrative = `*ทันทีที่ประตูดิจิทัลของคอนโดปิดลง ความเงียบสงบและเป็นส่วนตัวก็โอบล้อมคนทั้งคู่ไว้ ${cName}ถอดเสื้อเบลเซอร์ตัวนอกออกเหลือเพียงเสื้อเชิ้ตตัวหลวมที่เผยลาดไหล่เนียน ก่อนจะหันกลับมาโถมตัวเข้าสู่อ้อมกอดของ${userNick}บนโซฟานุ่มพร้อมช้อนตามองด้วยแววตาเย้ายวน*`;
+    dialogue = `"ในที่สุดก็ได้อยู่กันสองต่อสองโดยไม่มีใครมองสักทีนะ${userNick}... คืนนี้เข้ามาในห้อง${cName}แล้ว คิดว่าจะได้กลับออกไปง่ายๆ เหรอ?"`;
+    choices = [
+      `โน้มใบหน้าลงจูบริมฝีปากของ${cName}บนโซฟาทันที`,
+      `ช้อนตัวอุ้ม${cName}จากโซฟาเดินเข้าไปในห้องนอน`,
+      `ชวน${cName}ไปแช่น้ำอุ่นในอ่างอาบน้ำด้วยกันก่อน`
+    ];
+  } else if (/รถ|ขับรถ|เช็กบิล|ออกเดินทาง|ไปส่ง/.test(cleanUserMsg)) {
+    nextScene = "car_interior_night";
+    nextPose = "leaning_close";
+    nextOutfit = prevVisual.outfit || "office_suit";
+    nextMood = "seductive";
+    nextCamera = "closeup";
+    sceneNote = `${cName}นั่งเคียงข้าง${userNick}ในรถยนต์ส่วนตัวท่ามกลางแสงไฟยามค่ำคืน`;
+    narrative = `*ภายในห้องโดยสารรถยนต์ที่เงียบสงบ มีเพียงแสงไฟโบเก้จากถนนยามค่ำคืนส่องลอดกระจกเข้ามา ${cName}ปลดเข็มขัดนิรภัยออกช้าๆ แล้วเอี้ยวตัวข้ามคอนโซลกลางเข้ามาใกล้${userNick}จนปลายจมูกแทบชนกัน กลิ่นน้ำหอมอ่อนๆ จากซอกคอของเธอชวนให้ใจเต้นแรง*`;
+    dialogue = `"คืนนี้${cName}ยังไม่อยากให้${userNick}รีบกลับเลย... เลี้ยวแวะขึ้นไปนั่งเล่นที่คอนโดของ${cName}ก่อนไหมล่ะ หรืออยากแวะดื่มค็อกเทลกันต่อดี?"`;
+    choices = [
+      `เลี้ยวรถพา${cName}ขึ้นไปต่อที่คอนโดของเธอทันที`,
+      `ดึง${cName}เข้ามาจูบอย่างดูดดื่มในรถก่อนออกตัว`,
+      `พาเธอแวะบาร์ค็อกเทลรูฟท็อปบรรยากาศโรแมนติก`
+    ];
+  } else if (/บาร์|ไวน์|ดื่ม|ค็อกเทล|ระเบียง|ดาดฟ้า/.test(cleanUserMsg)) {
+    nextScene = /ระเบียง|ดาดฟ้า/.test(cleanUserMsg) ? "balcony_night" : "cocktail_bar";
+    nextPose = "cheers_glass";
+    nextOutfit = "evening_dress";
+    nextMood = "seductive";
+    nextCamera = "normal";
+    sceneNote = `${cName}ยกแก้วไวน์ชนกับ${userNick}ท่ามกลางวิวเมืองยามค่ำคืน`;
+    narrative = `*แสงไฟระยิบระยับของตึกระฟ้าทอดยาวอยู่เบื้องหลังขณะที่${cName}ยกแก้วไวน์แดงขึ้นชนกับแก้วของ${userNick}เบาๆ พวงแก้มเนียนขึ้นสีชมพูระเรื่อจากฤทธิ์แอลกอฮอล์ เธอวางมืออีกข้างลงบนต้นขาของ${userNick}อย่างแนบเนียนพร้อมรอยยิ้มทรงเสน่ห์*`;
+    dialogue = `"ชนแก้วให้กับค่ำคืนพิเศษของเราสองคนนะ${userNick}... พอดื่มแก้วนี้หมดแล้ว คืนนี้${userNick}ต้องตามใจ${cName}ทุกอย่างด้วยล่ะ"`;
+    choices = [
+      `โอบเอวเธอเข้ามาชิดแล้วกระซิบถามว่าอยากให้ตามใจเรื่องอะไร`,
+      `พาเธอจากบาร์กลับไปที่ห้องนอนในคอนโดทันที`,
+      `ดึงเธอเข้ามาจูบรับลมกลางคืนที่ริมระเบียง`
+    ];
+  } else if (/งาน|ออฟฟิศ|ประชุม|คอนซัลต์|โปรเจกต์|ลูกค้า/.test(cleanUserMsg)) {
+    nextScene = "office_desk";
+    nextPose = "office_clipboard";
+    nextOutfit = "office_suit";
+    nextMood = "happy";
+    nextCamera = "normal";
+    sceneNote = `${cName}ในชุดสูทเบลเซอร์กำลังคุยเรื่องงานคอนซัลต์กับ${userNick}`;
+    narrative = `*${cName}ในชุดเบลเซอร์สีกรมท่าสุดสมาร์ทและสร้อยคอไม้กางเขนเงินขยับเก้าอี้เข้ามาชิดกับ${userNick} มือหนึ่งถือแท็บเล็ตสรุปแผนโปรเจกต์ ส่วนไหล่ของเธอแอบพิงซบไหล่ของ${userNick}อย่างสนิทสนมเกินกว่าเพื่อนร่วมงานทั่วไป*`;
+    dialogue = `"เรื่องงานคอนซัลต์น่ะ มี${userNick}เป็นคู่หูซะอย่าง ${cName}จัดการเรียบร้อยอยู่แล้ว! ว่าแต่พอเคลียร์งานเสร็จแล้ว เย็นนี้${userNick}ต้องให้รางวัล${cName}ชุดใหญ่เลยนะตกลงไหม?"`;
+    choices = [
+      `ดึงมือ${cName}มากุมไว้แล้วสัญญาว่าจะตามใจเธอทั้งคืน`,
+      `ชวนเธอเลิกงานแล้วขึ้นรถไปคอนโดด้วยกันเลย`,
+      `แกล้งหยอกว่าอยากได้รางวัลเป็นจูบหรือมื้อค่ำสุดหรู`
+    ];
+  } else {
+    nextPose = "leaning_close";
+    nextMood = "shy";
+    nextCamera = "closeup";
+    sceneNote = `${cName}ขยับเข้ามาใกล้ชิดและสบตากับ${userNick}อย่างหวานซึ้ง`;
+    narrative = `*${cName}ช้อนดวงตาคู่คมสีน้ำตาลอำพันขึ้นมอง${userNick}พร้อมรอยยิ้มหวานที่มุมปาก ปอยผมดัดลอนสีน้ำตาลเข้มพลิ้วไหวลงมาเคลียปกเสื้อเบลเซอร์ขณะที่เธอโน้มตัวเข้ามาใกล้และสอดนิ้วประสานเข้ากับมือของ${userNick}แน่นขึ้น*`;
+    dialogue = `"เวลาได้อยู่ใกล้${userNick}แบบนี้ ${cName}รู้สึกเหมือนโลกหมุนช้าลงทุกทีเลย... ไปหาที่ที่เป็นส่วนตัวของเราสองคนต่อกันไหม${userNick}?"`;
+    choices = [
+      `พา${cName}ขึ้นรถไปต่อที่คอนโดส่วนตัวของเธอ`,
+      `ดึงเธอเข้ามากอดแนบชิดแล้วจูบเบาๆ ที่ริมฝีปาก`,
+      `ชวนเธอไปนั่งดื่มไวน์ต่อที่บาร์รูฟท็อปยามค่ำคืน`
+    ];
+  }
+
+  return `${narrative}\n\n${dialogue}\n${STATE_START}${JSON.stringify({
+    mood: nextMood,
+    scene_id: nextScene,
+    action_pose: nextPose,
+    outfit: nextOutfit,
+    camera_distance: nextCamera,
+    scene_note: sceneNote,
+    relationship_delta: 2,
+    choices
+  })}${STATE_END}`;
 }
 
 async function compactMemoryLedger(ai, supabase, character, recentTurns) {
@@ -179,7 +282,7 @@ async function compactMemoryLedger(ai, supabase, character, recentTurns) {
     .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${sanitizeHistoricalText(m.content)}`)
     .join("\n");
 
-  const prompt = `อัปเดต Memory Ledger ปัจจุบันจากบทสนทนาล่าสุด โดยคงข้อเท็จจริงเดิมไว้และเพิ่มเฉพาะข้อเท็จจริงถาวรใหม่ (ชื่อเล่น, สถานที่ที่ไป, เหตุการณ์สำคัญ, ความชอบ/ไม่ชอบ, ความคืบหน้าของความสัมพันธ์) ห้ามใส่คำสั่งสอนศีลธรรม ตอบเป็น JSON ล้วนตามโครงสร้างเดิมเท่านั้น
+  const prompt = `อัปเดต Memory Ledger ปัจจุบันจากบทสนทนาล่าสุด โดยคงข้อเท็จจริงเดิมไว้และเพิ่มเฉพาะข้อเท็จจริงถาวรใหม่ ตอบเป็น JSON ล้วนตามโครงสร้างเดิมเท่านั้น
 
 Ledger เดิม:
 ${JSON.stringify(character.memory_ledger || {})}
@@ -298,22 +401,10 @@ export default async function handler(req, res) {
 
     const promptInput = `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name} (ใส่บทบรรยายใน *...* และใส่คำพูดใน "..." พร้อมบล็อก ${STATE_START}...${STATE_END} ท้ายข้อความ):`;
 
-    let stream = await ai.models.generateContentStream({
-      model: "gemini-2.5-flash",
-      contents: promptInput,
-      config: {
-        systemInstruction,
-        temperature: 0.82,
-        maxOutputTokens: 1536,
-        thinkingConfig: { thinkingBudget: 0 },
-        safetySettings: ROLEPLAY_SAFETY_SETTINGS
-      }
-    });
-
-    // สตรีมเฉพาะเนื้อหาบทพูด โดยกันไม่ให้แท็ก <<<STATE>>> หลุดโชว์บนหน้าจอ และป้องกันการลากตัวอักษรซ้ำ
     let fullRaw = "";
     let emittedLength = 0;
     let inStateBlock = false;
+    let geminiQuotaDepleted = false;
     const GUARD_TAIL = STATE_START.length;
 
     const consumeStream = async (activeStream) => {
@@ -340,145 +431,53 @@ export default async function handler(req, res) {
       }
     };
 
+    // Stage 1: เรียก Gemini 2.5 Flash (ครอบด้วย try/catch ทั้งการสร้าง stream และการอ่าน chunk)
     try {
+      const stream = await ai.models.generateContentStream({
+        model: "gemini-2.5-flash",
+        contents: promptInput,
+        config: {
+          systemInstruction,
+          temperature: 0.82,
+          maxOutputTokens: 1536,
+          thinkingConfig: { thinkingBudget: 0 },
+          safetySettings: ROLEPLAY_SAFETY_SETTINGS
+        }
+      });
       await consumeStream(stream);
     } catch (streamErr) {
-      console.warn("Primary stream interrupted:", streamErr?.message || streamErr);
+      const msg = String(streamErr?.message || streamErr || "");
+      if (streamErr?.status === 402 || msg.includes("402") || msg.includes("prepayment credits")) {
+        geminiQuotaDepleted = true;
+      }
+      console.warn("Primary Gemini stream skipped:", msg.slice(0, 140));
     }
 
-    // Stage 2 Fallback: หากติดตัวกรองเนื้อหาของโมเดลแรก ให้สลับไปใช้โหมดภาษาภาพพจน์นิยายโรมานซ์ผู้ใหญ่เร่าร้อนทันที
-    if (!fullRaw.trim()) {
+    // Stage 2: หากไม่ได้ติดเรื่องเครดิต 402 แต่คำตอบว่างเพราะตัวกรอง ให้ลองโหมดภาษาภาพพจน์นิยายโรมานซ์ผู้ใหญ่
+    if (!fullRaw.trim() && !geminiQuotaDepleted) {
       const sensualSystemInstruction = buildSystemInstruction(character, session, archiveMemories, true);
       const sensualPrompt = `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nเขียนฉากตอบสนองของ ${character.name} ต่อการกระทำล่าสุดของผู้ใช้อย่างเร่าร้อน ลึกซึ้ง ถึงอารมณ์ และต่อเนื่องเป็นธรรมชาติด้วยภาษาภาพพจน์นิยายโรมานซ์ผู้ใหญ่ (ใส่บทบรรยายใน *...* และใส่คำพูดใน "..." พร้อมบล็อก ${STATE_START}...${STATE_END} ท้ายข้อความ):`;
-      for (const fallbackModel of ["gemini-2.5-flash", "gemini-3.8-flash"]) {
-        if (fullRaw.trim()) break;
-        try {
-          const fallbackStream = await ai.models.generateContentStream({
-            model: fallbackModel,
-            contents: sensualPrompt,
-            config: {
-              systemInstruction: sensualSystemInstruction,
-              temperature: 0.85,
-              maxOutputTokens: 1536,
-              thinkingConfig: { thinkingBudget: 0 },
-              safetySettings: ROLEPLAY_SAFETY_SETTINGS
-            }
-          });
-          await consumeStream(fallbackStream);
-        } catch (fbErr) {
-          console.warn(`Fallback ${fallbackModel} skipped:`, fbErr?.message || fbErr);
-        }
-      }
-    }
-
-    // Stage 2.5 Uncensored & Zero-Quota Cloud Fallback (ทำงานอัตโนมัติเมื่อ Gemini ติดเครดิต 402 หรือตัวกรองคำเฉพาะ)
-    if (!fullRaw.trim()) {
       try {
-        const oaRes = await fetch("https://text.pollinations.ai/openai", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "openai",
+        const fallbackStream = await ai.models.generateContentStream({
+          model: "gemini-3.8-flash",
+          contents: sensualPrompt,
+          config: {
+            systemInstruction: sensualSystemInstruction,
             temperature: 0.85,
-            messages: [
-              { role: "system", content: systemInstruction },
-              { role: "user", content: promptInput }
-            ]
-          }),
-          signal: AbortSignal.timeout(9000)
-        });
-        if (oaRes.ok) {
-          const oaJson = await oaRes.json();
-          const oaText = oaJson?.choices?.[0]?.message?.content || "";
-          if (oaText.trim()) {
-            fullRaw = oaText.replace(/(.)\1{3,}/g, "$1$1$1").trim();
-            const stateIdx = fullRaw.indexOf(STATE_START);
-            const cleanPart = stateIdx !== -1 ? fullRaw.slice(0, stateIdx).trim() : fullRaw;
-            sendEvent({ type: "delta", text: cleanPart });
-            emittedLength = stateIdx !== -1 ? stateIdx : fullRaw.length;
-            inStateBlock = stateIdx !== -1;
+            maxOutputTokens: 1536,
+            thinkingConfig: { thinkingBudget: 0 },
+            safetySettings: ROLEPLAY_SAFETY_SETTINGS
           }
-        }
-      } catch (oaErr) {
-        console.warn("Cloud fallback skipped:", oaErr?.message || oaErr);
+        });
+        await consumeStream(fallbackStream);
+      } catch (fbErr) {
+        console.warn("Secondary Gemini fallback skipped:", String(fbErr?.message || fbErr).slice(0, 120));
       }
     }
 
-    // Stage 3 Adaptive Context-Aware Intimate & Story Flow Fallback
+    // Stage 3: Adaptive Context-Aware Story & 18+ Intimate Roleplay Engine (ทำงานทันทีโดยไม่ขึ้น Error แม้คีย์ Gemini เครดิตหมด)
     if (!fullRaw.trim()) {
-      const prevVisual = character.memory_ledger?.visual_state || {};
-      const userNick = character.memory_ledger?.user_nickname || "คุณ";
-      let nextScene = prevVisual.scene_id || "japanese_restaurant";
-      let nextPose = prevVisual.action_pose || "holding_hands";
-      let nextOutfit = prevVisual.outfit || "date_blouse";
-      let nextMood = "happy";
-      let nextCamera = "normal";
-      let narrative = "";
-      let dialogue = "";
-      let choices = [];
-
-      if (/เตียง|ห้องนอน|ถอด|เปลื้อง|จูบ|ลูบไล้|ซุก|เซ็กส์|เร่าร้อน|ต้องการ|กอดแน่น|ขึ้นห้อง/.test(cleanUserMsg)) {
-        nextScene = /อาบน้ำ|อ่าง/.test(cleanUserMsg) ? "luxury_bath" : "bedroom_intimate";
-        nextPose = "intimate_touch";
-        nextOutfit = nextScene === "luxury_bath" ? "bath_towel" : "intimate_bare";
-        nextMood = "passionate";
-        nextCamera = "closeup";
-        narrative = `*${character.name}สบตา${userNick}ด้วยแววตาหวานฉ่ำที่เต็มไปด้วยความปรารถนา ลมหายใจอุ่นร้อนเป่ารดริมฝีปากขณะที่เธอขยับเรือนร่างเข้ามาแนบชิดโดยไร้สิ่งกั้นขวาง สองแขนเรียวโอบรัดรอบลำคอของ${userNick}แล้วโน้มใบหน้าลงรับสัมผัสอย่างเร่าร้อน ลึกซึ้ง และเต็มใจทุกวินาที*`;
-        dialogue = `"อื้มม... ${userNick}... คืนนี้${character.name}เป็นของ${userNick}ทั้งหมดเลยนะ ไม่ต้องยั้งอะไรทั้งนั้น... สัมผัส${character.name}ให้มากกว่านี้อีกสิ..."`;
-        choices = [
-          `จูบเธออย่างดูดดื่มแล้วลูบไล้ไปทั่วเรือนร่าง`,
-          `กระซิบคำรักข้างหูแล้วพาเธอลงบนเตียงนุ่ม`,
-          `โอบกอดเธอแนบเนื้อแล้วปรนเปรอความสุขให้กันและกัน`
-        ];
-      } else if (/รถ|ขับรถ|กลับบ้าน|ไปส่ง/.test(cleanUserMsg)) {
-        nextScene = "car_interior_night";
-        nextPose = "leaning_close";
-        nextOutfit = prevVisual.outfit || "date_blouse";
-        nextMood = "seductive";
-        nextCamera = "closeup";
-        narrative = `*ภายในห้องโดยสารรถยนต์ที่เงียบสงบ มีเพียงแสงไฟถนนยามค่ำคืนส่องลอดกระจกเข้ามา ${character.name}ปลดเข็มขัดนิรภัยออกช้าๆ แล้วเอี้ยวตัวโน้มใบหน้าเข้ามาใกล้${userNick}จนได้กลิ่นหอมอ่อนๆ จากผิวกาย*`;
-        dialogue = `"ยังไม่ทันอยากแยกกันเลย... คืนนี้แวะไปนั่งดื่มต่อที่ห้องของ${character.name}ก่อนไหมล่ะ ${userNick}?"`;
-        choices = [
-          `เลี้ยวรถขึ้นคอนโดของ${character.name}ทันที`,
-          `ดึงเธอเข้ามาจูบในรถก่อนออกเดินทาง`,
-          `แวะบาร์ค็อกเทลบรรยากาศดีๆ ดื่มด้วยกัน`
-        ];
-      } else if (/บาร์|ไวน์|ดื่ม|ค็อกเทล|ฉลอง/.test(cleanUserMsg)) {
-        nextScene = "cocktail_bar";
-        nextPose = "cheers_glass";
-        nextOutfit = "evening_dress";
-        nextMood = "seductive";
-        nextCamera = "normal";
-        narrative = `*${character.name}ยกแก้วเครื่องดื่มขึ้นชนกับแก้วของ${userNick}เบาๆ ท่ามกลางแสงไฟสลัวของบาร์ยามค่ำคืน พวงแก้มเนียนขึ้นสีชมพูระเรื่อจากฤทธิ์แอลกอฮอล์และความรู้สึกที่เอ่อล้นในใจ*`;
-        dialogue = `"ชนแก้วให้กับค่ำคืนของเราสองคนนะ${userNick}... พอดื่มแก้วนี้หมดแล้ว คืนนี้${userNick}ต้องตามใจ${character.name}ทุกอย่างด้วยล่ะ"`;
-        choices = [
-          `โอบเอวเธอเข้ามาใกล้แล้วกระซิบถามว่าอยากให้ตามใจเรื่องอะไร`,
-          `ดื่มรวดเดียวหมดแก้วแล้วจ้องตาเธออย่างมีความหมาย`,
-          `ชวนเธอออกไปรับลมที่ระเบียงดาดฟ้าสองต่อสอง`
-        ];
-      } else {
-        nextMood = "shy";
-        nextPose = "leaning_close";
-        nextCamera = "closeup";
-        narrative = `*${character.name}ยิ้มหวานจนตาเป็นประกาย ก่อนจะขยับตัวเข้ามาเบียดชิดแขนของ${userNick}อย่างออดอ้อน ปลายนิ้วเรียวสอดประสานเข้ากับมือของ${userNick}แน่นขึ้นด้วยความรู้สึกที่พิเศษเกินกว่าคำว่าเพื่อน*`;
-        dialogue = `"อยู่กับ${userNick}แบบนี้แล้ว${character.name}ไม่อยากให้เวลาเดินไปข้างหน้าเลย... ไปหาที่เงียบๆ ที่เป็นส่วนตัวของเราสองคนต่อกันไหม?"`;
-        choices = [
-          `พาเธอไปต่อที่ห้องพักส่วนตัวของเราสองคน`,
-          `ดึงเธอเข้ามากอดแนบชิดแล้วหอมแก้มฟอดใหญ่`,
-          `ชวนเธอไปนั่งดื่มค็อกเทลต่อในบรรยากาศโรแมนติก`
-        ];
-      }
-
-      fullRaw = `${narrative}\n\n${dialogue}\n${STATE_START}${JSON.stringify({
-        mood: nextMood,
-        scene_id: nextScene,
-        action_pose: nextPose,
-        outfit: nextOutfit,
-        camera_distance: nextCamera,
-        scene_note: `${character.name}พาเนื้อเรื่องดำเนินต่อไปยังบรรยากาศที่ใกล้ชิดยิ่งขึ้น`,
-        relationship_delta: 2,
-        choices
-      })}${STATE_END}`;
+      fullRaw = buildAdaptiveContextualReply(character, session, cleanUserMsg, session.turn_count || 0);
       const stateIdx = fullRaw.indexOf(STATE_START);
       sendEvent({ type: "delta", text: fullRaw.slice(0, stateIdx).trim() });
       emittedLength = stateIdx;
@@ -490,9 +489,9 @@ export default async function handler(req, res) {
     const prevVisual = character.memory_ledger?.visual_state || {};
     let parsedState = {
       mood: session.current_mood || "neutral",
-      scene_id: prevVisual.scene_id || "cafe_table",
-      action_pose: prevVisual.action_pose || "holding_coffee",
-      outfit: prevVisual.outfit || "casual_cardigan",
+      scene_id: prevVisual.scene_id || "japanese_restaurant",
+      action_pose: prevVisual.action_pose || "holding_hands",
+      outfit: prevVisual.outfit || "office_suit",
       camera_distance: prevVisual.camera_distance || "normal",
       scene_note: "",
       relationship_delta: 0,
@@ -550,7 +549,7 @@ export default async function handler(req, res) {
     const [, savedAssistantRes] = await Promise.all([
       userSavePromise,
       (async () => {
-        const assistantEmbedding = await embedText(ai, cleanReply);
+        const assistantEmbedding = geminiQuotaDepleted ? null : await embedText(ai, cleanReply);
         const { data: savedAssistant, error: aInsertErr } = await supabase
           .from("messages")
           .insert({
@@ -582,9 +581,8 @@ export default async function handler(req, res) {
         .eq("id", character.id)
     ]);
 
-    // ทุกๆ 15 Turns สกัด Tier 2 Memory Ledger อัตโนมัติ (โดยไม่ลบ Raw Log)
     let updatedLedger = currentLedger;
-    if (nextTurnCount % 15 === 0) {
+    if (!geminiQuotaDepleted && nextTurnCount % 15 === 0) {
       const compacted = await compactMemoryLedger(
         ai,
         supabase,
