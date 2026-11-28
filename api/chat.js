@@ -85,60 +85,64 @@ export default async function handler(req, res) {
   };
 
   try {
-    // โหลดข้อมูล Session และตัวละครหญิง
-    const { data: session, error: sErr } = await supabase
-      .from("sessions")
-      .select("*, characters(*)")
-      .eq("id", session_id)
-      .single();
+    const cleanUserMsg = String(user_message).trim();
+
+    // โหลด Session + Character และดึง 39 ข้อความล่าสุดพร้อมกันในรอบเดียว (ลด Latency ก่อนเริ่มสตรีม)
+    const embedPromise = embedText(ai, cleanUserMsg);
+    const [{ data: session, error: sErr }, { data: recentDesc, error: rErr }] = await Promise.all([
+      supabase.from("sessions").select("*, characters(*)").eq("id", session_id).single(),
+      supabase
+        .from("messages")
+        .select("id, role, content, created_at")
+        .eq("session_id", session_id)
+        .order("created_at", { ascending: false })
+        .limit(39)
+    ]);
+
     if (sErr || !session) throw new Error("Session not found.");
+    if (rErr) throw rErr;
     const character = session.characters;
 
-    // สร้าง Embedding ของข้อความผู้ใช้เพื่อบันทึก 100% Log และใช้ค้นหา Tier 3 Recall
-    const cleanUserMsg = String(user_message).trim();
-    const userEmbedding = await embedText(ai, cleanUserMsg);
+    const priorMessages = (recentDesc || []).reverse();
+    const excludeIds = priorMessages.map((m) => m.id);
 
-    // บันทึกข้อความผู้ใช้ลง PostgreSQL 100% ทันที
-    const { data: savedUserMsg, error: uInsertErr } = await supabase
-      .from("messages")
-      .insert({
-        session_id,
-        character_id: character.id,
-        role: "user",
-        content: cleanUserMsg,
-        embedding: userEmbedding
-      })
-      .select("id, created_at")
-      .single();
-    if (uInsertErr) throw uInsertErr;
+    // บันทึกข้อความผู้ใช้ลง PostgreSQL 100% แบบขนาน (ไม่บล็อกการเริ่มสตรีมเมื่อแชทยังไม่เกิน 40 ข้อความ)
+    const userSavePromise = (async () => {
+      const userEmbedding = await embedPromise;
+      const { data: savedUserMsg, error: uInsertErr } = await supabase
+        .from("messages")
+        .insert({
+          session_id,
+          character_id: character.id,
+          role: "user",
+          content: cleanUserMsg,
+          embedding: userEmbedding
+        })
+        .select("id, created_at")
+        .single();
+      if (uInsertErr) throw uInsertErr;
+      return { savedUserMsg, userEmbedding };
+    })();
 
-    // Tier 1: ดึง 40 ข้อความล่าสุดเป๊ะๆ (Exact Window)
-    const { data: recentDesc, error: rErr } = await supabase
-      .from("messages")
-      .select("id, role, content, created_at")
-      .eq("session_id", session_id)
-      .order("created_at", { ascending: false })
-      .limit(40);
-    if (rErr) throw rErr;
-
-    const tier1Messages = (recentDesc || []).reverse();
-    const excludeIds = tier1Messages.map((m) => m.id);
-
-    // Tier 3: ดึงข้อความจากคลัง 100% ที่เก่ากว่า 40 Turns ล่าสุดด้วย pgvector
+    // Tier 3: ค้นหาความจำเก่าด้วย pgvector เฉพาะเมื่อบทสนทนามีข้อความเกินหน้าต่าง 39 ข้อความล่าสุด
     let archiveMemories = [];
-    if (userEmbedding) {
-      const { data: recalled } = await supabase.rpc("match_session_messages", {
-        p_session_id: session_id,
-        p_query_embedding: userEmbedding,
-        p_match_count: 6,
-        p_exclude_ids: excludeIds
-      });
-      archiveMemories = (recalled || []).filter((r) => r.similarity >= 0.55);
+    if (priorMessages.length >= 39) {
+      const userEmbedding = await embedPromise;
+      if (userEmbedding) {
+        const { data: recalled } = await supabase.rpc("match_session_messages", {
+          p_session_id: session_id,
+          p_query_embedding: userEmbedding,
+          p_match_count: 6,
+          p_exclude_ids: excludeIds
+        });
+        archiveMemories = (recalled || []).filter((r) => r.similarity >= 0.55);
+      }
     }
+
+    const tier1Messages = [...priorMessages, { role: "user", content: cleanUserMsg }];
 
     sendEvent({
       type: "meta",
-      user_message_id: savedUserMsg.id,
       recalled_count: archiveMemories.length
     });
 
@@ -147,14 +151,15 @@ export default async function handler(req, res) {
       .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
       .join("\n\n");
 
-    const stream = await ai.interactions.create({
+    // ใช้ generateContentStream พร้อมปิด thinkingBudget เพื่อลดเวลารอคำแรกจาก ~10 วินาที เหลือ ~1 วินาที
+    const stream = await ai.models.generateContentStream({
       model: "gemini-3.8-flash",
-      system_instruction: systemInstruction,
-      input: `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name}:`,
-      stream: true,
-      generation_config: {
+      contents: `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name}:`,
+      config: {
+        systemInstruction,
         temperature: 0.85,
-        max_output_tokens: 2048
+        maxOutputTokens: 1536,
+        thinkingConfig: { thinkingBudget: 0 }
       }
     });
 
@@ -164,9 +169,10 @@ export default async function handler(req, res) {
     let inStateBlock = false;
     const GUARD_TAIL = STATE_START.length;
 
-    for await (const event of stream) {
-      if (event.event_type === "step.delta" && event.delta?.text) {
-        fullRaw += event.delta.text;
+    for await (const chunk of stream) {
+      const deltaText = chunk.text || "";
+      if (deltaText) {
+        fullRaw += deltaText;
         if (!inStateBlock) {
           const stateIdx = fullRaw.indexOf(STATE_START);
           if (stateIdx !== -1) {
@@ -176,8 +182,8 @@ export default async function handler(req, res) {
             inStateBlock = true;
           } else if (fullRaw.length - emittedLength > GUARD_TAIL) {
             const safeEnd = fullRaw.length - GUARD_TAIL;
-            const chunk = fullRaw.slice(emittedLength, safeEnd);
-            if (chunk) sendEvent({ type: "delta", text: chunk });
+            const outChunk = fullRaw.slice(emittedLength, safeEnd);
+            if (outChunk) sendEvent({ type: "delta", text: outChunk });
             emittedLength = safeEnd;
           }
         }
@@ -210,31 +216,32 @@ export default async function handler(req, res) {
       cleanReply = fullRaw.trim();
     }
 
-    // บันทึกคำตอบ AI 100% + Embedding ลงฐานข้อมูล
-    const assistantEmbedding = await embedText(ai, cleanReply);
-    const { data: savedAssistant, error: aInsertErr } = await supabase
-      .from("messages")
-      .insert({
-        session_id,
-        character_id: character.id,
-        role: "assistant",
-        content: cleanReply,
-        mood_tag: parsedState.mood,
-        choices: parsedState.choices,
-        embedding: assistantEmbedding
-      })
-      .select("id, created_at")
-      .single();
-    if (aInsertErr) throw aInsertErr;
-
     const nextTurnCount = (session.turn_count || 0) + 1;
-
-    // อัปเดตสถานะ Session และระดับความสัมพันธ์
     const currentLedger = character.memory_ledger || { relationship_level: 10, permanent_facts: [], promises: [], shared_memories: [] };
     const nextRel = Math.max(0, Math.min(100, (currentLedger.relationship_level || 10) + (parsedState.relationship_delta || 0)));
     currentLedger.relationship_level = nextRel;
 
-    await Promise.all([
+    // บันทึกคำตอบ AI + อัปเดตสถานะ Session และ Character แบบขนานทั้งหมด
+    const [, savedAssistantRes] = await Promise.all([
+      userSavePromise,
+      (async () => {
+        const assistantEmbedding = await embedText(ai, cleanReply);
+        const { data: savedAssistant, error: aInsertErr } = await supabase
+          .from("messages")
+          .insert({
+            session_id,
+            character_id: character.id,
+            role: "assistant",
+            content: cleanReply,
+            mood_tag: parsedState.mood,
+            choices: parsedState.choices,
+            embedding: assistantEmbedding
+          })
+          .select("id, created_at")
+          .single();
+        if (aInsertErr) throw aInsertErr;
+        return savedAssistant;
+      })(),
       supabase
         .from("sessions")
         .update({
@@ -262,7 +269,7 @@ export default async function handler(req, res) {
 
     sendEvent({
       type: "done",
-      message_id: savedAssistant.id,
+      message_id: savedAssistantRes.id,
       content: cleanReply,
       mood: parsedState.mood,
       scene_note: parsedState.scene_note,
