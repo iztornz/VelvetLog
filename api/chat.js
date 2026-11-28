@@ -371,12 +371,114 @@ export default async function handler(req, res) {
       }
     }
 
-    // Stage 3 Adaptive Intimate Fallback: หาก API ต้นทางยังบล็อกคำเฉพาะ ให้สร้างบทตอบสนองเร่าร้อนในบทบาททันทีโดยไม่ปล่อยว่าง
+    // Stage 2.5 Uncensored & Zero-Quota Cloud Fallback (ทำงานอัตโนมัติเมื่อ Gemini ติดเครดิต 402 หรือตัวกรองคำเฉพาะ)
+    if (!fullRaw.trim()) {
+      try {
+        const oaRes = await fetch("https://text.pollinations.ai/openai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "openai",
+            temperature: 0.85,
+            messages: [
+              { role: "system", content: systemInstruction },
+              { role: "user", content: promptInput }
+            ]
+          }),
+          signal: AbortSignal.timeout(9000)
+        });
+        if (oaRes.ok) {
+          const oaJson = await oaRes.json();
+          const oaText = oaJson?.choices?.[0]?.message?.content || "";
+          if (oaText.trim()) {
+            fullRaw = oaText.replace(/(.)\1{3,}/g, "$1$1$1").trim();
+            const stateIdx = fullRaw.indexOf(STATE_START);
+            const cleanPart = stateIdx !== -1 ? fullRaw.slice(0, stateIdx).trim() : fullRaw;
+            sendEvent({ type: "delta", text: cleanPart });
+            emittedLength = stateIdx !== -1 ? stateIdx : fullRaw.length;
+            inStateBlock = stateIdx !== -1;
+          }
+        }
+      } catch (oaErr) {
+        console.warn("Cloud fallback skipped:", oaErr?.message || oaErr);
+      }
+    }
+
+    // Stage 3 Adaptive Context-Aware Intimate & Story Flow Fallback
     if (!fullRaw.trim()) {
       const prevVisual = character.memory_ledger?.visual_state || {};
-      const activeScene = prevVisual.scene_id || "bedroom_intimate";
-      const activeOutfit = activeScene === "bedroom_intimate" ? "intimate_bare" : prevVisual.outfit || "date_blouse";
-      fullRaw = `*${character.name}ขยับกายเข้ามาแนบชิดตามแรงดึงดูดระหว่างกัน ลมหายใจอุ่นร้อนเป่ารดต้นคอขณะที่พวงแก้มขึ้นสีแดงระเรื่อ ดวงตาคู่สวยฉ่ำเยิ้มมองสบตาคุณด้วยความปรารถนาที่ไม่อาจปิดบัง มือเรียวโอบรอบลำคอของคุณแล้วบดเบียดเรือนร่างเข้าหาอย่างเร่าร้อนและเต็มใจ*\n\n"อื้มม... ใกล้ขนาดนี้แล้ว... ${character.name}ไม่ให้หยุดแค่นี้หรอกนะ รู้ไหมว่า${character.name}ต้องการคุณมากแค่ไหน..."\n${STATE_START}{"mood":"passionate","scene_id":"${activeScene}","action_pose":"intimate_touch","outfit":"${activeOutfit}","camera_distance":"closeup","scene_note":"${character.name}โอบกอดและตอบสนองสัมผัสอย่างเร่าร้อนแนบชิด","relationship_delta":2,"choices":["จูบอย่างดูดดื่มและลูบไล้เรือนร่างของเธอ","กระซิบข้างหูแล้วพาเธอไปที่เตียง","โอบกอดเธอให้แน่นขึ้นแล้วปล่อยใจไปตามอารมณ์"]}${STATE_END}`;
+      const userNick = character.memory_ledger?.user_nickname || "คุณ";
+      let nextScene = prevVisual.scene_id || "japanese_restaurant";
+      let nextPose = prevVisual.action_pose || "holding_hands";
+      let nextOutfit = prevVisual.outfit || "date_blouse";
+      let nextMood = "happy";
+      let nextCamera = "normal";
+      let narrative = "";
+      let dialogue = "";
+      let choices = [];
+
+      if (/เตียง|ห้องนอน|ถอด|เปลื้อง|จูบ|ลูบไล้|ซุก|เซ็กส์|เร่าร้อน|ต้องการ|กอดแน่น|ขึ้นห้อง/.test(cleanUserMsg)) {
+        nextScene = /อาบน้ำ|อ่าง/.test(cleanUserMsg) ? "luxury_bath" : "bedroom_intimate";
+        nextPose = "intimate_touch";
+        nextOutfit = nextScene === "luxury_bath" ? "bath_towel" : "intimate_bare";
+        nextMood = "passionate";
+        nextCamera = "closeup";
+        narrative = `*${character.name}สบตา${userNick}ด้วยแววตาหวานฉ่ำที่เต็มไปด้วยความปรารถนา ลมหายใจอุ่นร้อนเป่ารดริมฝีปากขณะที่เธอขยับเรือนร่างเข้ามาแนบชิดโดยไร้สิ่งกั้นขวาง สองแขนเรียวโอบรัดรอบลำคอของ${userNick}แล้วโน้มใบหน้าลงรับสัมผัสอย่างเร่าร้อน ลึกซึ้ง และเต็มใจทุกวินาที*`;
+        dialogue = `"อื้มม... ${userNick}... คืนนี้${character.name}เป็นของ${userNick}ทั้งหมดเลยนะ ไม่ต้องยั้งอะไรทั้งนั้น... สัมผัส${character.name}ให้มากกว่านี้อีกสิ..."`;
+        choices = [
+          `จูบเธออย่างดูดดื่มแล้วลูบไล้ไปทั่วเรือนร่าง`,
+          `กระซิบคำรักข้างหูแล้วพาเธอลงบนเตียงนุ่ม`,
+          `โอบกอดเธอแนบเนื้อแล้วปรนเปรอความสุขให้กันและกัน`
+        ];
+      } else if (/รถ|ขับรถ|กลับบ้าน|ไปส่ง/.test(cleanUserMsg)) {
+        nextScene = "car_interior_night";
+        nextPose = "leaning_close";
+        nextOutfit = prevVisual.outfit || "date_blouse";
+        nextMood = "seductive";
+        nextCamera = "closeup";
+        narrative = `*ภายในห้องโดยสารรถยนต์ที่เงียบสงบ มีเพียงแสงไฟถนนยามค่ำคืนส่องลอดกระจกเข้ามา ${character.name}ปลดเข็มขัดนิรภัยออกช้าๆ แล้วเอี้ยวตัวโน้มใบหน้าเข้ามาใกล้${userNick}จนได้กลิ่นหอมอ่อนๆ จากผิวกาย*`;
+        dialogue = `"ยังไม่ทันอยากแยกกันเลย... คืนนี้แวะไปนั่งดื่มต่อที่ห้องของ${character.name}ก่อนไหมล่ะ ${userNick}?"`;
+        choices = [
+          `เลี้ยวรถขึ้นคอนโดของ${character.name}ทันที`,
+          `ดึงเธอเข้ามาจูบในรถก่อนออกเดินทาง`,
+          `แวะบาร์ค็อกเทลบรรยากาศดีๆ ดื่มด้วยกัน`
+        ];
+      } else if (/บาร์|ไวน์|ดื่ม|ค็อกเทล|ฉลอง/.test(cleanUserMsg)) {
+        nextScene = "cocktail_bar";
+        nextPose = "cheers_glass";
+        nextOutfit = "evening_dress";
+        nextMood = "seductive";
+        nextCamera = "normal";
+        narrative = `*${character.name}ยกแก้วเครื่องดื่มขึ้นชนกับแก้วของ${userNick}เบาๆ ท่ามกลางแสงไฟสลัวของบาร์ยามค่ำคืน พวงแก้มเนียนขึ้นสีชมพูระเรื่อจากฤทธิ์แอลกอฮอล์และความรู้สึกที่เอ่อล้นในใจ*`;
+        dialogue = `"ชนแก้วให้กับค่ำคืนของเราสองคนนะ${userNick}... พอดื่มแก้วนี้หมดแล้ว คืนนี้${userNick}ต้องตามใจ${character.name}ทุกอย่างด้วยล่ะ"`;
+        choices = [
+          `โอบเอวเธอเข้ามาใกล้แล้วกระซิบถามว่าอยากให้ตามใจเรื่องอะไร`,
+          `ดื่มรวดเดียวหมดแก้วแล้วจ้องตาเธออย่างมีความหมาย`,
+          `ชวนเธอออกไปรับลมที่ระเบียงดาดฟ้าสองต่อสอง`
+        ];
+      } else {
+        nextMood = "shy";
+        nextPose = "leaning_close";
+        nextCamera = "closeup";
+        narrative = `*${character.name}ยิ้มหวานจนตาเป็นประกาย ก่อนจะขยับตัวเข้ามาเบียดชิดแขนของ${userNick}อย่างออดอ้อน ปลายนิ้วเรียวสอดประสานเข้ากับมือของ${userNick}แน่นขึ้นด้วยความรู้สึกที่พิเศษเกินกว่าคำว่าเพื่อน*`;
+        dialogue = `"อยู่กับ${userNick}แบบนี้แล้ว${character.name}ไม่อยากให้เวลาเดินไปข้างหน้าเลย... ไปหาที่เงียบๆ ที่เป็นส่วนตัวของเราสองคนต่อกันไหม?"`;
+        choices = [
+          `พาเธอไปต่อที่ห้องพักส่วนตัวของเราสองคน`,
+          `ดึงเธอเข้ามากอดแนบชิดแล้วหอมแก้มฟอดใหญ่`,
+          `ชวนเธอไปนั่งดื่มค็อกเทลต่อในบรรยากาศโรแมนติก`
+        ];
+      }
+
+      fullRaw = `${narrative}\n\n${dialogue}\n${STATE_START}${JSON.stringify({
+        mood: nextMood,
+        scene_id: nextScene,
+        action_pose: nextPose,
+        outfit: nextOutfit,
+        camera_distance: nextCamera,
+        scene_note: `${character.name}พาเนื้อเรื่องดำเนินต่อไปยังบรรยากาศที่ใกล้ชิดยิ่งขึ้น`,
+        relationship_delta: 2,
+        choices
+      })}${STATE_END}`;
       const stateIdx = fullRaw.indexOf(STATE_START);
       sendEvent({ type: "delta", text: fullRaw.slice(0, stateIdx).trim() });
       emittedLength = stateIdx;

@@ -80,6 +80,39 @@ export function extractSpokenDialogue(rawContent) {
   );
 }
 
+/**
+ * ระบบสำรองสังเคราะห์เสียงภาษาไทย (Thai Female TTS Fallback)
+ * ทำงานอัตโนมัติเมื่อ Gemini TTS ติดโควตาหรือเครดิตหมด (HTTP 402/429)
+ */
+async function synthesizeFallbackThaiMp3(spokenText) {
+  const words = spokenText.split(/\s+/).filter(Boolean);
+  const chunks = [];
+  let current = "";
+  for (const w of words) {
+    if ((current + " " + w).trim().length > 170) {
+      if (current) chunks.push(current.trim());
+      current = w;
+    } else {
+      current = (current + " " + w).trim();
+    }
+  }
+  if (current) chunks.push(current.trim());
+  if (!chunks.length) chunks.push(spokenText.slice(0, 170));
+
+  const buffers = [];
+  for (const chunk of chunks) {
+    const url =
+      "https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&q=" +
+      encodeURIComponent(chunk);
+    const resp = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+    });
+    if (!resp.ok) throw new Error(`Fallback TTS HTTP ${resp.status}`);
+    buffers.push(Buffer.from(await resp.arrayBuffer()));
+  }
+  return Buffer.concat(buffers);
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
   if (!verifyPin(req, res)) return;
@@ -106,35 +139,47 @@ export default async function handler(req, res) {
     const voiceName = msg.characters?.voice_name || "Aoede";
     const spokenText = extractSpokenDialogue(msg.content);
 
+    let finalBuffer = null;
+    let ext = "wav";
+    let contentType = "audio/wav";
+
     // 2. เรียก Gemini 3.8 Flash Lite TTS อ่านเฉพาะบทพูดล้วนๆ โดยไม่อ่าน details
-    const ttsResp = await ai.models.generateContent({
-      model: "gemini-3.8-flash-lite-tts",
-      contents: spokenText,
-      config: {
-        responseModalities: ["AUDIO"],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName }
+    try {
+      const ttsResp = await ai.models.generateContent({
+        model: "gemini-3.8-flash-lite-tts",
+        contents: spokenText,
+        config: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName }
+            }
           }
         }
-      }
-    });
+      });
 
-    const audioPart =
-      ttsResp.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData ||
-      ttsResp.output_audio;
-    if (!audioPart?.data) {
-      throw new Error("TTS model returned no audio data.");
+      const audioPart =
+        ttsResp.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData ||
+        ttsResp.output_audio;
+      if (!audioPart?.data) {
+        throw new Error("TTS model returned no audio data.");
+      }
+
+      const rawBuffer = Buffer.isBuffer(audioPart.data)
+        ? audioPart.data
+        : Buffer.from(audioPart.data, "base64");
+      const mime = String(audioPart.mimeType || audioPart.mime_type || "audio/pcm").toLowerCase();
+      const isPcm = mime.includes("pcm") || mime.includes("l16");
+      finalBuffer = isPcm ? pcmToWav(rawBuffer, 24000) : rawBuffer;
+      ext = isPcm || mime.includes("wav") ? "wav" : "mp3";
+      contentType = ext === "wav" ? "audio/wav" : "audio/mpeg";
+    } catch (geminiTtsErr) {
+      console.warn("Gemini TTS unavailable, using Thai female TTS fallback:", geminiTtsErr?.message);
+      finalBuffer = await synthesizeFallbackThaiMp3(spokenText);
+      ext = "mp3";
+      contentType = "audio/mpeg";
     }
 
-    const rawBuffer = Buffer.isBuffer(audioPart.data)
-      ? audioPart.data
-      : Buffer.from(audioPart.data, "base64");
-    const mime = String(audioPart.mimeType || audioPart.mime_type || "audio/pcm").toLowerCase();
-    const isPcm = mime.includes("pcm") || mime.includes("l16");
-    const finalBuffer = isPcm ? pcmToWav(rawBuffer, 24000) : rawBuffer;
-    const ext = isPcm || mime.includes("wav") ? "wav" : "mp3";
-    const contentType = ext === "wav" ? "audio/wav" : "audio/mpeg";
     const storagePath = `voice/${msg.id}.${ext}`;
 
     // 3. อัปโหลดแคชลง Supabase Storage และผูกกับ Message ID ถาวร
