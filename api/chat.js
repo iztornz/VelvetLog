@@ -151,9 +151,9 @@ export default async function handler(req, res) {
       .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
       .join("\n\n");
 
-    // ใช้ generateContentStream พร้อมปิด thinkingBudget เพื่อลดเวลารอคำแรกจาก ~10 วินาที เหลือ ~1 วินาที
+    // ใช้ gemini-2.5-flash พร้อมปิด thinkingBudget เพื่อลดเวลารอคำแรกเหลือ < 1 วินาที (รวมจบประโยค ~1.5 วินาที)
     const stream = await ai.models.generateContentStream({
-      model: "gemini-3.8-flash",
+      model: "gemini-2.5-flash",
       contents: `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name}:`,
       config: {
         systemInstruction,
