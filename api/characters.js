@@ -63,8 +63,16 @@ export default async function handler(req, res) {
           .single();
         const ledger = char?.memory_ledger || {};
         ledger.adult_mode = isAdult;
-        if (!isAdult && ledger.visual_state?.outfit === "intimate_bare") {
-          ledger.visual_state.outfit = "home_loungewear";
+        if (!isAdult && ledger.visual_state) {
+          if (["intimate_bare", "sleepwear_silk", "bath_towel"].includes(ledger.visual_state.outfit)) {
+            ledger.visual_state.outfit = "office_suit";
+          }
+          if (["bedroom_intimate", "luxury_bath"].includes(ledger.visual_state.scene_id)) {
+            ledger.visual_state.scene_id = "cozy_room";
+          }
+          if (ledger.visual_state.action_pose === "intimate_touch") {
+            ledger.visual_state.action_pose = "holding_hands";
+          }
         }
         await supabase
           .from("characters")

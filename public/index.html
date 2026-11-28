@@ -1700,10 +1700,17 @@
         $("dramaSpeakBtn").classList.add("hidden");
       }
 
-      // Render Choices
+      // Render Choices (Filter out explicit 18+ choices immediately when 18+ Mode is OFF)
       const choiceBox = $("choiceContainer");
       choiceBox.innerHTML = "";
-      const choices = lastAssistant?.choices || [];
+      let choices = lastAssistant?.choices || [];
+      if (!state.adultMode && choices.some((c) => /ปรนเปรอ|เร่าร้อน|ดูดดื่ม|เตียง|เปลื้อง|ปลดผ้า|แผ่นอก|ซอกคอ/.test(c))) {
+        choices = [
+          `กุมมือ${char.name}แล้วชวนคุยเรื่องสนุกๆ กันต่อ`,
+          `ชวน${char.name}ออกไปเดินเล่นรับลมเย็นๆ ข้างนอก`,
+          `อาสาขับรถไปส่ง${char.name}กลับบ้านพักผ่อน`
+        ];
+      }
       choices.forEach((choiceText) => {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -1874,8 +1881,16 @@
         outfit = "office_suit";
       }
 
-      if (!state.adultMode && outfit === "intimate_bare") {
-        outfit = "home_loungewear";
+      if (!state.adultMode) {
+        if (["bedroom_intimate", "luxury_bath"].includes(scene_id)) {
+          scene_id = "cozy_room";
+        }
+        if (["intimate_bare", "sleepwear_silk", "bath_towel"].includes(outfit)) {
+          outfit = "office_suit";
+        }
+        if (action_pose === "intimate_touch") {
+          action_pose = "holding_hands";
+        }
       }
 
       // 4. Determine Camera Distance based on intimacy of action
@@ -1927,13 +1942,16 @@
     }
 
     function inferSituationalMood(text, fallbackMood = "neutral") {
+      if (!state.adultMode && ["passionate", "seductive"].includes(fallbackMood)) {
+        fallbackMood = "shy";
+      }
       if (fallbackMood && fallbackMood !== "neutral" && MOODS.includes(fallbackMood)) {
         return fallbackMood;
       }
       const sample = String(text || "");
       if (!sample) return fallbackMood || "neutral";
-      if (/เร่าร้อน|จูบดูดดื่ม|หอบหายใจ|คราง|บดเบียด|ซุกไซ้|เปลื้องผ้า|ปรารถนาอย่างแรงกล้า/.test(sample)) return "passionate";
-      if (/เย้ายวน|สายตาหวานฉ่ำ|ยั่วยวน|กระซิบเสียงพร่า|ลูบไล้|เชิญชวน/.test(sample)) return "seductive";
+      if (state.adultMode && /เร่าร้อน|จูบดูดดื่ม|หอบหายใจ|คราง|บดเบียด|ซุกไซ้|เปลื้องผ้า|ปรารถนาอย่างแรงกล้า/.test(sample)) return "passionate";
+      if (state.adultMode && /เย้ายวน|สายตาหวานฉ่ำ|ยั่วยวน|กระซิบเสียงพร่า|ลูบไล้|เชิญชวน/.test(sample)) return "seductive";
       if (/เขิน|แก้มแดง|แดงระเรื่อ|แดงก่ำ|แดงจัด|หลบสายตา|ใจเต้น|สั่นพร่า|เม้มริมฝีปาก|อาย/.test(sample)) return "shy";
       if (/งอน|ค้อน|แก้มป่อง|แกล้งดุ|ทำเป็นดุ|บ่นอุบ|เชิดหน้า|หมั่นเขี้ยว|หมั่นไส้/.test(sample)) return "pout";
       if (/ตกใจ|ชะงัก|เบิกตากว้าง|สะดุ้ง|สำลัก|คาดไม่ถึง|ร้องเสียงหลง/.test(sample)) return "surprised";
@@ -2205,8 +2223,16 @@
         if (char) {
           char.memory_ledger = char.memory_ledger || {};
           char.memory_ledger.adult_mode = nextAdult;
-          if (!nextAdult && char.memory_ledger.visual_state?.outfit === "intimate_bare") {
-            char.memory_ledger.visual_state.outfit = "home_loungewear";
+          if (!nextAdult && char.memory_ledger.visual_state) {
+            if (["intimate_bare", "sleepwear_silk", "bath_towel"].includes(char.memory_ledger.visual_state.outfit)) {
+              char.memory_ledger.visual_state.outfit = "office_suit";
+            }
+            if (["bedroom_intimate", "luxury_bath"].includes(char.memory_ledger.visual_state.scene_id)) {
+              char.memory_ledger.visual_state.scene_id = "cozy_room";
+            }
+            if (char.memory_ledger.visual_state.action_pose === "intimate_touch") {
+              char.memory_ledger.visual_state.action_pose = "holding_hands";
+            }
           }
         }
         renderStage();

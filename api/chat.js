@@ -142,6 +142,40 @@ ${recallBlock}
 ${STATE_START}{"mood":"neutral|happy|shy|pout|sad|surprised|seductive|passionate","scene_id":"office_desk|japanese_restaurant|italian_restaurant|planetarium_aurora|car_interior_night|cocktail_bar|bedroom_intimate|luxury_bath|cafe_counter|cafe_table|cafe_window_seat|cafe_evening|street_rain|cozy_room|balcony_night|park_day","action_pose":"office_clipboard|dining_chopsticks|feeding_food|cheers_glass|holding_coffee|wiping_towel|holding_hands|touching_lips|resting_chin|leaning_close|hugging_embrace|arms_crossed_tease|shy_covering_face|umbrella_walk|serving_counter|intimate_touch","outfit":"office_suit|date_blouse|casual_cardigan|barista_apron|raincoat|evening_dress|home_loungewear|sleepwear_silk|bath_towel|intimate_bare","camera_distance":"normal|closeup|wide","scene_note":"สรุปสถานที่และการกระทำปัจจุบันสั้นๆ 1 ประโยค","relationship_delta":1,"choices":["ตัวเลือกที่ 1","ตัวเลือกที่ 2","ตัวเลือกที่ 3"]}${STATE_END}`;
 }
 
+function isExplicit18PlusText(text) {
+  return /บนเตียงกว้าง|เชิดคางขึ้นรับจูบอย่างดูดดื่ม|ลมหายใจหอบกระเส่า|แทบคลั่ง|ปรนเปรอ|เปลื้องผ้า|เรือนร่างอ่อนนุ่มบดเบียด|ซอกคอและแผ่นอก|เร่งจังหวะตามอารมณ์ปรารถนา/.test(
+    String(text || "")
+  );
+}
+
+function enforceSafeVisualState(parsedState) {
+  if (["bedroom_intimate", "luxury_bath"].includes(parsedState.scene_id)) {
+    parsedState.scene_id = "cozy_room";
+  }
+  if (["intimate_bare", "sleepwear_silk", "bath_towel"].includes(parsedState.outfit)) {
+    parsedState.outfit = "office_suit";
+  }
+  if (parsedState.action_pose === "intimate_touch") {
+    parsedState.action_pose = "holding_hands";
+  }
+  if (["passionate", "seductive"].includes(parsedState.mood)) {
+    parsedState.mood = "shy";
+  }
+  if (Array.isArray(parsedState.choices)) {
+    const hasExplicitChoice = parsedState.choices.some((c) =>
+      /ปรนเปรอ|เร่าร้อน|ดูดดื่ม|เตียง|เปลื้อง|ปลดผ้า|แผ่นอก|ซอกคอ/.test(c)
+    );
+    if (hasExplicitChoice) {
+      parsedState.choices = [
+        "ยิ้มอบอุ่นแล้วกุมมือคุยเรื่องสนุกๆ กันต่อ",
+        "ชวนไปเดินเล่นรับลมเย็นๆ ข้างนอกด้วยกัน",
+        "ชวนแวะดื่มชาอุ่นๆ ก่อนแยกย้ายกลับบ้าน"
+      ];
+    }
+  }
+  return parsedState;
+}
+
 function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed = 0, adultMode = true) {
   const prevVisual = character.memory_ledger?.visual_state || {};
   const userNick = character.memory_ledger?.user_nickname || "ไอ";
@@ -156,19 +190,98 @@ function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed
   let dialogue = "";
   let choices = [];
 
-  if (!adultMode && /ถอด|เปลื้อง|เซ็กส์|ร่วมรัก|ปรนเปรอ|หน้าอก|แนบเนื้อ|สะโพก|คราง/.test(cleanUserMsg)) {
-    nextPose = "shy_covering_face";
-    if (nextOutfit === "intimate_bare") nextOutfit = "home_loungewear";
-    nextMood = "shy";
-    nextCamera = "closeup";
-    sceneNote = `${cName}เขินจนแก้มแดงก่ำและหยอกเย้ากลับอย่างน่ารัก (โหมด 18+ ปิดอยู่)`;
-    narrative = `*${cName}เบิกตากว้างก่อนจะรีบยกสองมือขึ้นปิดพวงแก้มที่แดงก่ำไปถึงใบหู เธอแกล้งค้อนใส่${userNick}เบาๆ อย่างเขินอายก่อนจะขยับตัวซบไหล่ของคุณแทน*`;
-    dialogue = `"ทะ... ทะลึ่งใหญ่แล้วนะ${userNick}! ตอนนี้ยังใจร้อนแบบนั้นไม่ได้สักหน่อย... กอดกันอุ่นๆ คุยกันหวานๆ แบบนี้ก่อนสิ!"`;
-    choices = [
-      `ยิ้มเอ็นดูแล้วดึงมือ${cName}มากุมไว้แนบแน่น`,
-      `ลูบผมเธอเบาๆ แล้วชวนคุยเรื่องเดทของเราต่อ`,
-      `เปิดสวิตช์โหมด 18+ ด้านบนหากต้องการเข้าสู่ฉากผู้ใหญ่เต็มรูปแบบ`
-    ];
+  // ============================================================================
+  // โหมด 18+ OFF (Strict Safe / Wholesome Romantic & Everyday Mode — ห้ามมี 18+ เด็ดขาด)
+  // ============================================================================
+  if (!adultMode) {
+    if (["bedroom_intimate", "luxury_bath"].includes(nextScene)) nextScene = "cozy_room";
+    if (["intimate_bare", "sleepwear_silk", "bath_towel"].includes(nextOutfit)) nextOutfit = "office_suit";
+
+    if (/ถอด|เปลื้อง|เซ็กส์|ร่วมรัก|ปรนเปรอ|หน้าอก|แนบเนื้อ|สะโพก|คราง|เร่าร้อน|ขึ้นเตียง/.test(cleanUserMsg)) {
+      nextPose = "shy_covering_face";
+      nextMood = "shy";
+      nextCamera = "closeup";
+      sceneNote = `${cName}เขินจนแก้มแดงและชวนคุยเรื่องอบอุ่นใสๆ แทน (โหมด 18+ ปิดอยู่)`;
+      narrative = `*${cName}เบิกตากว้างก่อนจะรีบยกสองมือขึ้นปิดพวงแก้มที่แดงระเรื่อ เธอแกล้งค้อนใส่${userNick}เบาๆ อย่างเขินอายก่อนจะถอยมานั่งตัวตรงอย่างเรียบร้อยแล้วรินชาอุ่นๆ ส่งให้คุณแทน*`;
+      dialogue = `"ทะ... ทะลึ่งใหญ่แล้วนะ${userNick}! ตอนนี้เราอยู่ในโหมดสุภาพอยู่นะคุยกันดีๆ กินขนมจิบชาอุ่นๆ ด้วยกันก่อนสิ!"`;
+      choices = [
+        `หัวเราะเอ็นดูแล้วรับแก้วชาอุ่นๆ จาก${cName}มาดื่ม`,
+        `ชวน${cName}คุยเรื่องแผนงานและเรื่องสนุกๆ ในออฟฟิศ`,
+        `ชวน${cName}ออกไปเดินเล่นรับลมเย็นๆ ข้างนอก`
+      ];
+    } else if (/กลับบ้าน|กลับก่อน|แยกย้าย|ไปส่ง|ดึกแล้ว|พรุ่งนี้/.test(cleanUserMsg)) {
+      nextScene = "car_interior_night";
+      nextPose = "holding_hands";
+      nextOutfit = "office_suit";
+      nextMood = "happy";
+      nextCamera = "normal";
+      sceneNote = `${cName}นั่งรถกลับบ้านพร้อม${userNick}ด้วยบรรยากาศอบอุ่นและปลอดภัย`;
+      narrative = `*${cName}พยักหน้าเห็นด้วยพร้อมรอยยิ้มอบอุ่น เธอเก็บกระเป๋าเอกสารเรียบร้อยแล้วเดินเคียงข้าง${userNick}มาขึ้นรถ แสงไฟถนนยามค่ำคืนส่องผ่านกระจกเข้ามาขณะที่เธอหันมายิ้มให้คุณอย่างสบายใจ*`;
+      dialogue = `"ดีเหมือนกันเลย${userNick} วันนี้ทั้งลุยงานทั้งกินของอร่อยมาทั้งวันแล้ว กลับไปพักผ่อนเอาแรงกันดีกว่า ขอบคุณที่มาส่ง${cName}นะ พรุ่งนี้เจอกันใหม่นะคู่หู!"`;
+      choices = [
+        `ขับรถไปส่ง${cName}ถึงหน้าบ้านอย่างปลอดภัยแล้วโบกมือลา`,
+        `เปิดเพลงเบาๆ ในรถแล้วคุยเรื่องแผนงานวันพรุ่งนี้ระหว่างทาง`,
+        `แวะซื้อเครื่องดื่มอุ่นๆ ให้${cName}พกกลับไปดื่มที่บ้าน`
+      ];
+    } else if (/ของหวาน|ไอศกรีม|ไอติม|พาร์เฟต์|มัทฉะ|โมจิ|สั่งเพิ่ม|ขนม|กิน|อาหาร/.test(cleanUserMsg)) {
+      nextScene = "japanese_restaurant";
+      nextPose = "feeding_food";
+      nextOutfit = "office_suit";
+      nextMood = "happy";
+      nextCamera = "closeup";
+      sceneNote = `${cName}แบ่งของหวานพาร์เฟต์มัทฉะกับ${userNick}อย่างร่าเริง`;
+      narrative = `*ดวงตาคู่คมของ${cName}เป็นประกายสดใสขึ้นมาทันที เธอสั่งพาร์เฟต์มัทฉะถั่วแดงและโมจิย่างมาวางกลางโต๊ะ ก่อนจะตักไอศกรีมมัทฉะคำแรกยื่นส่งให้${userNick}ชิมด้วยท่าทางร่าเริงสดใส*`;
+      dialogue = `"รู้ใจ${cName}ที่สุดเลย! ของหวานร้านนี้อร่อยขึ้นชื่อมากเลยนะ อ่ะ... ${cName}แบ่งคำแรกให้${userNick}ชิมก่อนเลย จะได้สดชื่นหายเหนื่อยไง!"`;
+      choices = [
+        `ชิมไอศกรีมมัทฉะแล้วชมว่า${cName}เลือกเมนูเก่งมาก`,
+        `ตักโมจิย่างส่งคืนให้${cName}ชิมบ้าง`,
+        `กินของหวานเสร็จแล้วชวน${cName}เดินย่อยรับลมก่อนกลับบ้าน`
+      ];
+    } else if (/งาน|ออฟฟิศ|ประชุม|คอนซัลต์|โปรเจกต์|ลูกค้า/.test(cleanUserMsg)) {
+      nextScene = "office_desk";
+      nextPose = "office_clipboard";
+      nextOutfit = "office_suit";
+      nextMood = "happy";
+      nextCamera = "normal";
+      sceneNote = `${cName}ในชุดสูทเบลเซอร์กำลังวางแผนงานคอนซัลต์กับ${userNick}`;
+      narrative = `*${cName}ในชุดเบลเซอร์สีกรมท่าและสร้อยคอไม้กางเขนเงินเปิดแท็บเล็ตสรุปแผนงานให้${userNick}ดูด้วยความคล่องแคล่ว รอยยิ้มมั่นใจและเป็นกันเองของเธอทำให้บรรยากาศการทำงานราบรื่นและสนุกสนาน*`;
+      dialogue = `"สไลด์พรีเซนต์ชุดนี้${cName}ตรวจทานตัวเลขให้ครบแล้วนะ${userNick} มี${userNick}ช่วยดูภาพรวมแบบนี้ ลูกค้าต้องประทับใจแน่นอน ลุยไปด้วยกันเลย!"`;
+      choices = [
+        `ชม${cName}ว่าทำงานละเอียดและเก่งเหมือนเดิมไม่เปลี่ยนเลย`,
+        `ชวน${cName}พักเบรกดื่มกาแฟลาเต้ร้อนด้วยกันก่อนเข้าประชุม`,
+        `วางแผนแบ่งพาร์ตพรีเซนต์กับ${cName}สำหรับวันพรุ่งนี้`
+      ];
+    } else if (/กอด|จับมือ|กุมมือ|หอมแก้ม|จูบ|ซบไหล่|ลูบหัว/.test(cleanUserMsg)) {
+      nextScene = ["japanese_restaurant", "office_desk", "park_day", "balcony_night", "cozy_room"].includes(nextScene)
+        ? nextScene
+        : "cozy_room";
+      nextPose = "hugging_embrace";
+      nextOutfit = "office_suit";
+      nextMood = "shy";
+      nextCamera = "closeup";
+      sceneNote = `${cName}สวมกอดและรับสัมผัสอันอบอุ่นอ่อนโยนจาก${userNick}อย่างประทับใจ`;
+      narrative = `*พวงแก้มของ${cName}ขึ้นสีชมพูระเรื่อด้วยความเขินอายและอบอุ่นใจ เธอซบศีรษะลงบนไหล่ของ${userNick}เบาๆ แล้วกอดตอบอย่างอ่อนโยน ท่ามกลางบรรยากาศที่เต็มไปด้วยความผูกพันและความหวังดีต่อกัน*`;
+      dialogue = `"ขอบคุณนะ${userNick}... แค่มี${userNick}คอยอยู่เคียงข้างและให้กำลังใจกันอย่างอบอุ่นแบบนี้ ${cName}ก็รู้สึกอุ่นใจและมีพลังขึ้นตั้งเยอะแล้วล่ะ"`;
+      choices = [
+        `ลูบผม${cName}เบาๆ ด้วยความเอ็นดูและให้กำลังใจเธอ`,
+        `กุมมือเธอไว้แล้วชวนไปเดินเล่นรับลมเย็นๆ ข้างนอก`,
+        `ชวน${cName}ไปส่งที่บ้านเพื่อจะได้พักผ่อนหลังเหนื่อยมาทั้งวัน`
+      ];
+    } else {
+      nextPose = "resting_chin";
+      nextOutfit = "office_suit";
+      nextMood = "happy";
+      nextCamera = "normal";
+      sceneNote = `${cName}เท้าคางนั่งคุยและยิ้มให้กับ${userNick}อย่างอารมณ์ดี`;
+      narrative = `*${cName}วางมือเท้าคางพลางมอง${userNick}ด้วยแววตาสดใสและรอยยิ้มอบอุ่น ปอยผมดัดลอนสีน้ำตาลเข้มพลิ้วไหวเบาๆ ขณะที่เธอตั้งใจฟังทุกเรื่องที่คุณเล่าอย่างอารมณ์ดี*`;
+      dialogue = `"คุยกับ${userNick}ทีไร${cName}ยิ้มได้ทุกทีเลย! วันนี้เราอยากไปเดินเล่นที่สวนสาธารณะ แวะจิบกาแฟ หรือจะให้ไปส่งกลับบ้านพักผ่อนกันดีล่ะ?"`;
+      choices = [
+        `ชวน${cName}ไปเดินเล่นรับลมที่สวนสาธารณะด้วยกัน`,
+        `แวะร้านกาแฟจิบลาเต้ร้อนคุยเรื่องสมัยก่อนกันต่อ`,
+        `อาสาขับรถไปส่ง${cName}กลับบ้านพักผ่อน`
+      ];
+    }
+
     return `${narrative}\n\n${dialogue}\n${STATE_START}${JSON.stringify({
       mood: nextMood,
       scene_id: nextScene,
@@ -364,12 +477,21 @@ export default async function handler(req, res) {
         ? adult_mode
         : Boolean(character.memory_ledger?.adult_mode ?? true);
 
+    // เมื่อปิดโหมด 18+ ให้กรองข้อความเก่าที่เป็นฉาก 18+ ออกจากการส่งเข้า Context เพื่อไม่ให้ AI ไหลตามข้อความ 18+ เดิม
+    const contextMessages = isAdultMode
+      ? tier1Messages
+      : tier1Messages.filter((m) => m.role === "user" || !isExplicit18PlusText(m.content));
+
     const systemInstruction = buildSystemInstruction(character, session, archiveMemories, isAdultMode, false);
-    const conversationText = tier1Messages
+    const conversationText = contextMessages
       .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
       .join("\n\n");
 
-    const promptInput = `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name} (ใส่บทบรรยายใน *...* และใส่คำพูดใน "..." พร้อมบล็อก ${STATE_START}...${STATE_END} ท้ายข้อความ):`;
+    const modeOverrideDirective = isAdultMode
+      ? ""
+      : "\n[คำสั่งบังคับสูงสุด: ขณะนี้ผู้ใช้ปิดโหมด 18+ (18+ OFF) ห้ามเขียนเนื้อหา 18+ ห้ามบรรยายฉากบนเตียง เรื่องเพศ การจูบดูดดื่มเร่าร้อน หรือการเปลื้องผ้าเด็ดขาด! ให้ตอบกลับแบบสุภาพ อบอุ่น โรแมนติกใสๆ (PG) และสร้างตัวเลือก choices ทั้ง 3 ข้อให้เป็นกิจกรรมทั่วไปที่สุภาพ 100%]";
+
+    const promptInput = `ประวัติการสนทนาล่าสุด:\n${conversationText}${modeOverrideDirective}\n\nตอบกลับในฐานะ ${character.name} (ใส่บทบรรยายใน *...* และใส่คำพูดใน "..." พร้อมบล็อก ${STATE_START}...${STATE_END} ท้ายข้อความ):`;
 
     // จัดลำดับ Free-Tier Model Pool โดยเริ่มจากโมเดลฟรีที่ผู้ใช้เลือก (หรือโมเดลฟรีที่ยังมีโควต้าเหลือ)
     const currentQuotaSummary = buildQuotaSummary(character.memory_ledger || {}, preferred_model);
@@ -497,8 +619,8 @@ export default async function handler(req, res) {
 
     cleanReply = sanitizeHistoricalText(cleanReply);
 
-    if (!isAdultMode && parsedState.outfit === "intimate_bare") {
-      parsedState.outfit = "home_loungewear";
+    if (!isAdultMode) {
+      enforceSafeVisualState(parsedState);
     }
 
     const nextTurnCount = (session.turn_count || 0) + 1;
