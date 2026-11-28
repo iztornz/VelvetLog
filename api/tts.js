@@ -50,7 +50,11 @@ export function extractSpokenDialogue(rawContent) {
 
   let candidate = "";
   if (quotedSegments.length > 0) {
-    candidate = quotedSegments.join(" ");
+    // กรองคำเรียกชื่อสั้นๆ ที่ถูกครอบเครื่องหมายคำพูดในย่อหน้าบรรยายออก (เช่น ในฐานะ "แม่เม") หากมีประโยคบทพูดจริงอยู่แล้ว
+    const fullSentences = quotedSegments.filter(
+      (s) => s.length > 10 || /[!?.~ค่ะคะนะจ๊ะเลยเหรอไหมไงสิอื้มอืมโอ๊ยฮ่า]/.test(s)
+    );
+    candidate = (fullSentences.length > 0 ? fullSentences : quotedSegments).join(" ");
   } else {
     // กรณีข้อความสั้นที่ไม่ได้ใส่เครื่องหมายคำพูด ให้กรองย่อหน้าบรรยายกิริยาออก
     const lines = withoutStage
