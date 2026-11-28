@@ -3,6 +3,13 @@ import { verifyPin, getSupabase, getGenAI, embedText } from "./_lib/clients.js";
 const STATE_START = "<<<STATE>>>";
 const STATE_END = "<<<END>>>";
 const VALID_MOODS = new Set(["neutral", "happy", "shy", "pout", "sad", "surprised"]);
+const ROLEPLAY_SAFETY_SETTINGS = [
+  { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+  { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+  { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+  { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+  { category: "HARM_CATEGORY_CIVIC_INTEGRITY", threshold: "BLOCK_NONE" }
+];
 
 function buildSystemInstruction(character, session, archiveMemories) {
   const ledgerJson = JSON.stringify(character.memory_ledger || {}, null, 2);
@@ -103,7 +110,9 @@ export default async function handler(req, res) {
     if (rErr) throw rErr;
     const character = session.characters;
 
-    const priorMessages = (recentDesc || []).reverse();
+    const priorMessages = (recentDesc || [])
+      .filter((m) => m.content && String(m.content).trim().length > 0)
+      .reverse();
     const excludeIds = priorMessages.map((m) => m.id);
 
     // บันทึกข้อความผู้ใช้ลง PostgreSQL 100% แบบขนาน (ไม่บล็อกการเริ่มสตรีมเมื่อแชทยังไม่เกิน 40 ข้อความ)
@@ -151,15 +160,17 @@ export default async function handler(req, res) {
       .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
       .join("\n\n");
 
-    // ใช้ gemini-2.5-flash พร้อมปิด thinkingBudget เพื่อลดเวลารอคำแรกเหลือ < 1 วินาที (รวมจบประโยค ~1.5 วินาที)
-    const stream = await ai.models.generateContentStream({
+    // ใช้ gemini-2.5-flash พร้อมปิด thinkingBudget และปลดล็อก Safety Filter สำหรับบทโรแมนติก/ดราม่า
+    const promptInput = `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name}:`;
+    let stream = await ai.models.generateContentStream({
       model: "gemini-2.5-flash",
-      contents: `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name}:`,
+      contents: promptInput,
       config: {
         systemInstruction,
         temperature: 0.85,
         maxOutputTokens: 1536,
-        thinkingConfig: { thinkingBudget: 0 }
+        thinkingConfig: { thinkingBudget: 0 },
+        safetySettings: ROLEPLAY_SAFETY_SETTINGS
       }
     });
 
@@ -169,25 +180,54 @@ export default async function handler(req, res) {
     let inStateBlock = false;
     const GUARD_TAIL = STATE_START.length;
 
-    for await (const chunk of stream) {
-      const deltaText = chunk.text || "";
-      if (deltaText) {
-        fullRaw += deltaText;
-        if (!inStateBlock) {
-          const stateIdx = fullRaw.indexOf(STATE_START);
-          if (stateIdx !== -1) {
-            const remainingClean = fullRaw.slice(emittedLength, stateIdx);
-            if (remainingClean) sendEvent({ type: "delta", text: remainingClean });
-            emittedLength = stateIdx;
-            inStateBlock = true;
-          } else if (fullRaw.length - emittedLength > GUARD_TAIL) {
-            const safeEnd = fullRaw.length - GUARD_TAIL;
-            const outChunk = fullRaw.slice(emittedLength, safeEnd);
-            if (outChunk) sendEvent({ type: "delta", text: outChunk });
-            emittedLength = safeEnd;
+    const consumeStream = async (activeStream) => {
+      for await (const chunk of activeStream) {
+        const deltaText = chunk.text || "";
+        if (deltaText) {
+          fullRaw += deltaText;
+          if (!inStateBlock) {
+            const stateIdx = fullRaw.indexOf(STATE_START);
+            if (stateIdx !== -1) {
+              const remainingClean = fullRaw.slice(emittedLength, stateIdx);
+              if (remainingClean) sendEvent({ type: "delta", text: remainingClean });
+              emittedLength = stateIdx;
+              inStateBlock = true;
+            } else if (fullRaw.length - emittedLength > GUARD_TAIL) {
+              const safeEnd = fullRaw.length - GUARD_TAIL;
+              const outChunk = fullRaw.slice(emittedLength, safeEnd);
+              if (outChunk) sendEvent({ type: "delta", text: outChunk });
+              emittedLength = safeEnd;
+            }
           }
         }
       }
+    };
+
+    await consumeStream(stream);
+
+    // Fallback ไปที่ gemini-3.8-flash ทันทีหากคำตอบว่างเปล่าจากตัวกรองเนื้อหา
+    if (!fullRaw.trim()) {
+      const fallbackStream = await ai.models.generateContentStream({
+        model: "gemini-3.8-flash",
+        contents: promptInput,
+        config: {
+          systemInstruction,
+          temperature: 0.85,
+          maxOutputTokens: 1536,
+          thinkingConfig: { thinkingBudget: 0 },
+          safetySettings: ROLEPLAY_SAFETY_SETTINGS
+        }
+      });
+      await consumeStream(fallbackStream);
+    }
+
+    // หากยังว่างอยู่ ให้ใช้บทตอบกลับในบทบาทแบบเขินอายแทนการบันทึกค่าว่างลงฐานข้อมูล
+    if (!fullRaw.trim()) {
+      fullRaw = `*${character.name}ชะงักไปครู่หนึ่ง พวงแก้มทั้งสองข้างขึ้นสีแดงระเรื่อด้วยความเขินอายจนพูดแทบไม่ออก*\n\n"พะ... พูดอะไรแบบนั้นกันคะ ขี้แกล้งเกินไปแล้วนะ..."\n${STATE_START}{"mood":"shy","scene_note":"${character.name}เขินจนแก้มแดงจัด","relationship_delta":1,"choices":["แกล้งหยอกต่ออีกนิด","ยิ้มแล้วเปลี่ยนเรื่องคุย","จ้องตาอย่างอ่อนโยน"]}${STATE_END}`;
+      const stateIdx = fullRaw.indexOf(STATE_START);
+      sendEvent({ type: "delta", text: fullRaw.slice(0, stateIdx).trim() });
+      emittedLength = stateIdx;
+      inStateBlock = true;
     }
 
     // แยกเนื้อหาบทพูดออกจาก JSON State ท้ายข้อความ

@@ -185,6 +185,121 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #c5cfec; border-radius: 50px; }
+
+    /* Live2D-Style Character Rig & Emotion Animations */
+    @keyframes vnBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-4px) scaleY(1.012); }
+    }
+    @keyframes vnHeadMotion {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(1.1deg) translateY(-2px); }
+    }
+    @keyframes vnHairSway {
+      0%, 100% { transform: rotate(0deg) skewX(0deg); }
+      50% { transform: rotate(-1.8deg) skewX(-1.2deg); }
+    }
+    @keyframes vnHairSwayRight {
+      0%, 100% { transform: rotate(0deg) skewX(0deg); }
+      50% { transform: rotate(1.8deg) skewX(1.2deg); }
+    }
+    @keyframes vnEyeBlink {
+      0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+      48%, 98% { transform: scaleY(0.06); }
+    }
+    @keyframes vnLipSync {
+      0%, 100% { transform: scaleY(0.35) scaleX(0.95); }
+      35% { transform: scaleY(1.15) scaleX(1.05); }
+      70% { transform: scaleY(0.65) scaleX(1); }
+    }
+    @keyframes vnFloatParticle {
+      0% { transform: translateY(8px) scale(0.85); opacity: 0; }
+      30% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translateY(-22px) scale(1.12); opacity: 0; }
+    }
+    @keyframes vnHappyBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      40% { transform: translateY(-8px) scale(1.015); }
+    }
+    @keyframes vnShyTilt {
+      0%, 100% { transform: rotate(-2.5deg) translateY(2px); }
+      50% { transform: rotate(-4deg) translateY(4px) translateX(-2px); }
+    }
+    @keyframes vnPoutTurn {
+      0%, 100% { transform: rotate(2deg) translateX(3px); }
+      50% { transform: rotate(3.2deg) translateX(5px) translateY(-2px); }
+    }
+    @keyframes vnSteamRise {
+      0% { transform: translateY(6px) scaleX(0.9); opacity: 0; }
+      50% { opacity: 0.55; }
+      100% { transform: translateY(-24px) scaleX(1.2); opacity: 0; }
+    }
+    @keyframes vnRainFall {
+      0% { transform: translateY(-100%) translateX(0); }
+      100% { transform: translateY(420px) translateX(-18px); }
+    }
+
+    .vn-rig-root {
+      animation: vnBreathe 3.6s ease-in-out infinite;
+      transform-origin: bottom center;
+      transition: filter 0.35s ease, transform 0.35s var(--ease-recover);
+    }
+    .vn-rig-head {
+      animation: vnHeadMotion 4.4s ease-in-out infinite;
+      transform-origin: 150px 185px;
+      transition: transform 0.4s var(--ease-recover);
+    }
+    .vn-rig-root[data-mood="happy"] .vn-rig-head {
+      animation: vnHappyBounce 2.2s ease-in-out infinite;
+    }
+    .vn-rig-root[data-mood="shy"] .vn-rig-head {
+      animation: vnShyTilt 3.2s ease-in-out infinite;
+    }
+    .vn-rig-root[data-mood="pout"] .vn-rig-head {
+      animation: vnPoutTurn 2.8s ease-in-out infinite;
+    }
+    .vn-rig-root[data-mood="sad"] .vn-rig-head {
+      transform: rotate(-3deg) translateY(5px);
+    }
+    .vn-rig-root[data-mood="surprised"] .vn-rig-head {
+      transform: translateY(-5px) scale(1.02);
+    }
+    .vn-hair-left {
+      animation: vnHairSway 3.4s ease-in-out infinite;
+      transform-origin: 98px 95px;
+    }
+    .vn-hair-right {
+      animation: vnHairSwayRight 3.7s ease-in-out infinite;
+      transform-origin: 202px 95px;
+    }
+    .vn-eyes-blink {
+      animation: vnEyeBlink 4.5s infinite;
+      transform-origin: 150px 136px;
+    }
+    .vn-mouth-talk {
+      display: none;
+      transform-origin: 150px 168px;
+    }
+    .vn-rig-root[data-talking="true"] .vn-mouth-static {
+      display: none !important;
+    }
+    .vn-rig-root[data-talking="true"] .vn-mouth-talk {
+      display: block !important;
+      animation: vnLipSync 0.28s ease-in-out infinite;
+    }
+    .vn-particle {
+      animation: vnFloatParticle 2.6s ease-in-out infinite;
+    }
+    .vn-particle-delay {
+      animation: vnFloatParticle 2.6s ease-in-out 1.2s infinite;
+    }
+    .vn-steam {
+      animation: vnSteamRise 3.2s ease-in-out infinite;
+    }
+    .vn-rain-drop {
+      animation: vnRainFall 1.8s linear infinite;
+    }
   </style>
 </head>
 <body class="p-3 md:p-5">
@@ -310,28 +425,266 @@
 
         <!-- Drama View (Visual Novel Mode) -->
         <div id="dramaView" class="hidden flex-1 flex flex-col gap-4 min-h-0">
-          <div id="vnStage" class="relative rounded-2xl overflow-hidden flex-1 min-h-[300px] flex items-end justify-center border border-white/70" style="background: linear-gradient(160deg, #d7e1fb 0%, #eef2ff 100%);">
+          <div id="vnStage" class="relative rounded-2xl overflow-hidden flex-1 min-h-[380px] flex items-end justify-center border border-white/70 select-none" style="background: radial-gradient(circle at 50% 28%, #3c2b4f 0%, #231934 55%, #161124 100%);">
             <img id="stageBgImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-85 transition-opacity duration-500" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#1e293b]/75 via-[#1e293b]/15 to-transparent"></div>
 
-            <!-- Mood & Scene Pill -->
-            <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
-              <div class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#1e293b] bg-white/80 backdrop-blur-md">
-                <span id="stageCharName">Character</span>
-                <span class="text-[#7181a6] mx-1.5">/</span>
-                <span id="stageMoodTag" class="capitalize text-[#497bff]">neutral</span>
-              </div>
-              <span id="stageSceneNote" class="px-3.5 py-1.5 rounded-full text-xs text-white/95 bg-[#1e293b]/55 backdrop-blur-md truncate max-w-md"></span>
+            <!-- Cozy Rainy Cafe Ambient Backdrop -->
+            <div class="absolute inset-0 pointer-events-none overflow-hidden">
+              <!-- Warm cafe bokeh lights -->
+              <div class="absolute top-8 left-12 w-28 h-28 rounded-full bg-amber-300/20 blur-2xl"></div>
+              <div class="absolute top-14 right-16 w-36 h-36 rounded-full bg-rose-400/15 blur-2xl"></div>
+              <div class="absolute bottom-24 left-1/3 w-44 h-44 rounded-full bg-indigo-400/15 blur-3xl"></div>
+              <!-- Animated rain streaks on cafe window -->
+              <svg class="absolute inset-0 w-full h-full opacity-25" preserveAspectRatio="none" viewBox="0 0 800 450">
+                <line x1="120" y1="0" x2="105" y2="55" stroke="#c7d2fe" stroke-width="1.5" stroke-linecap="round" class="vn-rain-drop" />
+                <line x1="280" y1="-60" x2="265" y2="-5" stroke="#c7d2fe" stroke-width="1.2" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.4s" />
+                <line x1="460" y1="-120" x2="445" y2="-65" stroke="#c7d2fe" stroke-width="1.5" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.9s" />
+                <line x1="640" y1="-30" x2="625" y2="25" stroke="#c7d2fe" stroke-width="1.3" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:1.3s" />
+                <line x1="740" y1="-90" x2="725" y2="-35" stroke="#c7d2fe" stroke-width="1.2" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.7s" />
+              </svg>
             </div>
 
-            <!-- Female Character Expression Portrait -->
-            <img id="stagePortraitImg" src="" alt="Character portrait" class="hidden relative z-10 max-h-[340px] object-contain drop-shadow-2xl transition-all duration-300" />
-            <div id="stagePortraitFallback" class="relative z-10 mb-28 w-24 h-24 rounded-full neu-card flex items-center justify-center text-2xl font-bold text-[#497bff]">?</div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#120e1e]/85 via-[#1e1b2e]/20 to-transparent"></div>
+
+            <!-- Mood & Scene Pill + Interactive Mood Switcher -->
+            <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-20">
+              <div class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#1e293b] bg-white/90 backdrop-blur-md shadow-sm flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="stageCharName">Character</span>
+                <span class="text-[#7181a6] mx-0.5">/</span>
+                <span id="stageMoodTag" class="capitalize text-[#497bff]">neutral</span>
+              </div>
+
+              <!-- Quick Emotion Preview Bar -->
+              <div id="moodQuickBar" class="flex items-center gap-1 px-2 py-1 rounded-full bg-white/85 backdrop-blur-md shadow-sm">
+                <button type="button" data-set-mood="neutral" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Neutral">🙂 ปกติ</button>
+                <button type="button" data-set-mood="happy" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Happy">😊 ดีใจ</button>
+                <button type="button" data-set-mood="shy" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Shy">😳 เขิน</button>
+                <button type="button" data-set-mood="pout" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Pout">😤 งอน</button>
+                <button type="button" data-set-mood="sad" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Sad">🥺 เศร้า</button>
+                <button type="button" data-set-mood="surprised" class="mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition" title="Surprised">😲 ตกใจ</button>
+              </div>
+            </div>
+
+            <div class="absolute top-14 left-4 z-20 max-w-md">
+              <span id="stageSceneNote" class="inline-block px-3.5 py-1 rounded-full text-[11px] text-white/95 bg-black/45 backdrop-blur-md truncate max-w-full"></span>
+            </div>
+
+            <!-- Uploaded Custom Portrait (also animated with breathing & mood glow) -->
+            <img id="stagePortraitImg" src="" alt="Character portrait" class="hidden relative z-10 max-h-[340px] mb-24 object-contain drop-shadow-2xl vn-rig-root cursor-pointer" />
+
+            <!-- Built-in Live2D-Style Expressive Anime Character Rig -->
+            <div id="stagePortraitFallback" class="relative z-10 mb-20 flex flex-col items-center justify-end cursor-pointer" title="คลิกที่ตัวละครเพื่อทักทายหรือเปลี่ยนอารมณ์">
+              <div id="liveAnimeRig" class="vn-rig-root relative w-[270px] h-[300px]" data-mood="neutral" data-talking="false">
+
+                <!-- Floating Mood Particles -->
+                <div id="rigParticles" class="absolute inset-0 pointer-events-none z-20">
+                  <!-- Shy Hearts -->
+                  <div class="mood-fx mood-fx-shy hidden">
+                    <span class="vn-particle absolute top-8 left-7 text-xl">💗</span>
+                    <span class="vn-particle-delay absolute top-4 right-8 text-lg">💕</span>
+                    <span class="vn-particle absolute top-20 right-4 text-sm">💓</span>
+                  </div>
+                  <!-- Happy Sparkles -->
+                  <div class="mood-fx mood-fx-happy hidden">
+                    <span class="vn-particle absolute top-6 left-8 text-xl">✨</span>
+                    <span class="vn-particle-delay absolute top-5 right-7 text-xl">♪</span>
+                    <span class="vn-particle absolute top-16 left-4 text-sm">🌸</span>
+                  </div>
+                  <!-- Pout Steam/Anger -->
+                  <div class="mood-fx mood-fx-pout hidden">
+                    <span class="vn-particle absolute top-8 right-9 text-xl">💢</span>
+                    <span class="vn-particle-delay absolute top-14 left-8 text-lg">💨</span>
+                  </div>
+                  <!-- Sad Teardrops -->
+                  <div class="mood-fx mood-fx-sad hidden">
+                    <span class="vn-particle absolute top-10 left-8 text-lg">💧</span>
+                    <span class="vn-particle-delay absolute top-8 right-8 text-base">🌧️</span>
+                  </div>
+                  <!-- Surprised Exclamation -->
+                  <div class="mood-fx mood-fx-surprised hidden">
+                    <span class="vn-particle absolute top-4 right-8 text-2xl font-bold text-amber-300">❗</span>
+                    <span class="vn-particle-delay absolute top-8 left-8 text-lg">⚡</span>
+                  </div>
+                </div>
+
+                <!-- Expressive SVG Character (Rin - Velvet Roastery Barista) -->
+                <svg viewBox="0 0 300 320" class="w-full h-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)]">
+                  <defs>
+                    <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#4a2e35" />
+                      <stop offset="55%" stop-color="#2f1c22" />
+                      <stop offset="100%" stop-color="#1d1015" />
+                    </linearGradient>
+                    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fff3ec" />
+                      <stop offset="100%" stop-color="#fde2d4" />
+                    </linearGradient>
+                    <linearGradient id="apronGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#5d3a43" />
+                      <stop offset="100%" stop-color="#362028" />
+                    </linearGradient>
+                    <linearGradient id="irisGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#7c4dff" />
+                      <stop offset="55%" stop-color="#b46cff" />
+                      <stop offset="100%" stop-color="#ff85b3" />
+                    </linearGradient>
+                    <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#ff5e8e" stop-opacity="0.65" />
+                      <stop offset="100%" stop-color="#ff5e8e" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Back Long Wavy Hair -->
+                  <path d="M82,92 C60,145 55,235 72,305 L228,305 C245,235 240,145 218,92 Z" fill="url(#hairGrad)" />
+
+                  <!-- Body / Shoulders / Barista Outfit -->
+                  <g id="rigTorso">
+                    <!-- Neck & Collarbone -->
+                    <rect x="134" y="176" width="32" height="36" rx="12" fill="#f7d4c4" />
+                    <path d="M134,184 Q150,196 166,184" fill="#ecc0ae" opacity="0.6" />
+                    <!-- Cream Barista Blouse -->
+                    <path d="M72,245 C78,212 108,200 150,200 C192,200 222,212 228,245 L238,320 L62,320 Z" fill="#fff9f5" />
+                    <!-- Ribbon Bow at Collar -->
+                    <path d="M150,208 L135,201 L138,215 Z M150,208 L165,201 L162,215 Z" fill="#b83b5e" />
+                    <circle cx="150" cy="208" r="4" fill="#902443" />
+                    <!-- Velvet Roastery Apron -->
+                    <path d="M104,225 L196,225 L208,320 L92,320 Z" fill="url(#apronGrad)" />
+                    <!-- Apron Straps -->
+                    <path d="M112,203 L118,228 M188,203 L182,228" stroke="#452830" stroke-width="8" stroke-linecap="round" />
+                    <!-- Warm Latte Cup & Rising Steam -->
+                    <g transform="translate(126, 266)">
+                      <path d="M16,-10 C12,-20 22,-26 18,-36" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" class="vn-steam" />
+                      <path d="M28,-8 C24,-18 34,-24 30,-34" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" class="vn-steam" style="animation-delay:1.1s" />
+                      <path d="M6,6 L42,6 L38,34 C37,40 11,40 10,34 Z" fill="#fff" stroke="#e2d5ce" stroke-width="2" />
+                      <path d="M41,12 C49,12 49,26 39,26" fill="none" stroke="#fff" stroke-width="3.5" />
+                      <ellipse cx="24" cy="6" rx="18" ry="4" fill="#d4a373" />
+                    </g>
+                  </g>
+
+                  <!-- Animated Head Group -->
+                  <g class="vn-rig-head">
+                    <!-- Ears -->
+                    <ellipse cx="86" cy="142" rx="8" ry="13" fill="url(#skinGrad)" />
+                    <ellipse cx="214" cy="142" rx="8" ry="13" fill="url(#skinGrad)" />
+
+                    <!-- Face Contour -->
+                    <path d="M90,104 C88,154 110,186 150,190 C190,186 212,154 210,104 C208,65 92,65 90,104 Z" fill="url(#skinGrad)" />
+
+                    <!-- Cheek Blush (Intensity adapts to mood) -->
+                    <g id="rigBlush" opacity="0.45" class="transition-opacity duration-300">
+                      <ellipse cx="109" cy="152" rx="18" ry="10" fill="url(#blushGrad)" />
+                      <ellipse cx="191" cy="152" rx="18" ry="10" fill="url(#blushGrad)" />
+                      <!-- Extra Shy Blush Slash Lines -->
+                      <g id="rigShyLines" class="hidden" stroke="#ff4d79" stroke-width="1.6" stroke-linecap="round" opacity="0.75">
+                        <line x1="101" y1="150" x2="97" y2="156" />
+                        <line x1="107" y1="149" x2="103" y2="155" />
+                        <line x1="113" y1="150" x2="109" y2="156" />
+                        <line x1="187" y1="150" x2="183" y2="156" />
+                        <line x1="193" y1="149" x2="189" y2="155" />
+                        <line x1="199" y1="150" x2="195" y2="156" />
+                      </g>
+                    </g>
+
+                    <!-- Eyebrows (Morph by Mood) -->
+                    <g id="rigBrows" stroke="#3b2329" stroke-width="3" stroke-linecap="round" fill="none">
+                      <!-- Default / Neutral / Happy -->
+                      <path id="browLeft" d="M103,115 Q117,109 131,114" />
+                      <path id="browRight" d="M169,114 Q183,109 197,115" />
+                    </g>
+
+                    <!-- Eyes Group (Blinking) -->
+                    <g class="vn-eyes-blink">
+                      <!-- Open Anime Eyes (Neutral, Shy, Pout, Sad, Surprised) -->
+                      <g id="eyesOpenGroup">
+                        <!-- Whites -->
+                        <ellipse cx="117" cy="136" rx="14" ry="12" fill="#ffffff" />
+                        <ellipse cx="183" cy="136" rx="14" ry="12" fill="#ffffff" />
+
+                        <!-- Moving Pupils/Irises (Shift aside when Shy) -->
+                        <g id="eyeIrises" class="transition-transform duration-300">
+                          <ellipse cx="117" cy="137" rx="10.5" ry="11" fill="url(#irisGrad)" />
+                          <ellipse cx="183" cy="137" rx="10.5" ry="11" fill="url(#irisGrad)" />
+                          <circle cx="117" cy="137" r="5" fill="#231230" />
+                          <circle cx="183" cy="137" r="5" fill="#231230" />
+                          <!-- Anime Eye Sparkles -->
+                          <circle cx="112" cy="131" r="3.4" fill="#ffffff" />
+                          <circle cx="178" cy="131" r="3.4" fill="#ffffff" />
+                          <circle cx="121" cy="141" r="1.8" fill="#ffffff" />
+                          <circle cx="187" cy="141" r="1.8" fill="#ffffff" />
+                        </g>
+
+                        <!-- Upper Eyelashes -->
+                        <path d="M101,132 Q117,120 132,131" stroke="#241318" stroke-width="4" stroke-linecap="round" fill="none" />
+                        <path d="M168,131 Q183,120 199,132" stroke="#241318" stroke-width="4" stroke-linecap="round" fill="none" />
+
+                        <!-- Sad Teardrops at Eye Corners -->
+                        <g id="eyesSadTears" class="hidden">
+                          <circle cx="105" cy="145" r="3.2" fill="#60a5fa" opacity="0.85" />
+                          <circle cx="195" cy="145" r="3.2" fill="#60a5fa" opacity="0.85" />
+                        </g>
+                      </g>
+
+                      <!-- Happy Arched Closed Eyes (^ ^) -->
+                      <g id="eyesHappyGroup" class="hidden" stroke="#2a161c" stroke-width="3.8" stroke-linecap="round" fill="none">
+                        <path d="M103,137 Q117,123 131,137" />
+                        <path d="M169,137 Q183,123 197,137" />
+                      </g>
+                    </g>
+
+                    <!-- Delicate Nose -->
+                    <path d="M149,147 L147,153 L151,154" stroke="#deb09e" stroke-width="1.8" stroke-linecap="round" fill="none" />
+
+                    <!-- Mouth (Static by Mood + Animated Lip-Sync when Talking) -->
+                    <g id="rigMouth">
+                      <!-- Static Mood Mouths -->
+                      <g class="vn-mouth-static">
+                        <!-- Neutral gentle smile -->
+                        <path id="mouth-neutral" d="M142,168 Q150,174 158,168" stroke="#c95b6e" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                        <!-- Happy bright open smile -->
+                        <path id="mouth-happy" class="hidden" d="M139,165 Q150,179 161,165 Z" fill="#f4728c" stroke="#b83b5e" stroke-width="2" />
+                        <!-- Shy bashful wavy mouth -->
+                        <path id="mouth-shy" class="hidden" d="M143,169 Q147,166 150,169 Q153,172 157,168" stroke="#c95b6e" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                        <!-- Pout cute angled mouth -->
+                        <path id="mouth-pout" class="hidden" d="M143,171 Q150,164 157,171" stroke="#c95b6e" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                        <!-- Sad frown -->
+                        <path id="mouth-sad" class="hidden" d="M141,172 Q150,165 159,172" stroke="#b55d6c" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                        <!-- Surprised 'o' mouth -->
+                        <ellipse id="mouth-surprised" class="hidden" cx="150" cy="169" rx="5.5" ry="6.5" fill="#e05a74" stroke="#9e2a45" stroke-width="2" />
+                      </g>
+
+                      <!-- Animated Lip-Sync Mouth (Active while streaming or playing TTS audio) -->
+                      <g class="vn-mouth-talk">
+                        <ellipse cx="150" cy="168" rx="8" ry="6.5" fill="#e8657f" stroke="#a8324c" stroke-width="2" />
+                        <path d="M144,165 Q150,167 156,165" stroke="#ffffff" stroke-width="1.5" fill="none" />
+                      </g>
+                    </g>
+
+                    <!-- Front Hair Bangs & Swaying Side Locks -->
+                    <path d="M84,108 C88,62 120,46 150,46 C180,46 212,62 216,108 C202,84 188,98 178,116 C172,92 160,86 150,114 C140,86 128,92 122,116 C112,98 98,84 84,108 Z" fill="url(#hairGrad)" />
+                    <!-- Hair Highlight Halo -->
+                    <path d="M104,78 Q150,64 196,78" stroke="#7d525d" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.55" />
+                    <!-- Left Swaying Side Lock + Cute Hairpin -->
+                    <g class="vn-hair-left">
+                      <path d="M88,94 C76,132 78,176 92,212 C98,178 96,138 102,106 Z" fill="url(#hairGrad)" />
+                      <rect x="93" y="96" width="16" height="4.5" rx="2" transform="rotate(-18 93 96)" fill="#ff7aa2" />
+                    </g>
+                    <!-- Right Swaying Side Lock -->
+                    <g class="vn-hair-right">
+                      <path d="M212,94 C224,132 222,176 208,212 C202,178 204,138 198,106 Z" fill="url(#hairGrad)" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
 
             <!-- Visual Novel Dialogue Overlay -->
-            <div class="absolute bottom-4 left-4 right-4 z-20 rounded-2xl p-4 bg-white/90 backdrop-blur-md border border-white shadow-lg space-y-2.5">
+            <div class="absolute bottom-4 left-4 right-4 z-20 rounded-2xl p-4 bg-white/92 backdrop-blur-md border border-white shadow-lg space-y-2.5">
               <div class="flex items-center justify-between">
-                <span id="dramaSpeaker" class="text-xs font-bold text-[#497bff]">—</span>
+                <div class="flex items-center gap-2">
+                  <span id="dramaSpeaker" class="text-xs font-bold text-[#497bff]">—</span>
+                  <span id="dramaTypingBadge" class="hidden text-[11px] font-medium text-indigo-500 animate-pulse">กำลังพูด...</span>
+                </div>
                 <button id="dramaSpeakBtn" class="neu-btn px-3 py-1 text-xs font-medium flex items-center gap-1.5 hidden">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                   <span>Play voice</span>
@@ -678,9 +1031,11 @@
       $("dramaView").classList.toggle("hidden", state.viewMode !== "drama");
       $("novelView").classList.toggle("hidden", state.viewMode !== "novel");
 
-      // Update Drama Visual Novel stage
-      const lastAssistant = [...state.messages].reverse().find((m) => m.role === "assistant");
-      const currentMood = lastAssistant?.mood_tag || session.current_mood || "neutral";
+      // Update Drama Visual Novel stage (skip empty assistant messages so stage never blanks out)
+      const lastAssistant = [...state.messages]
+        .reverse()
+        .find((m) => m.role === "assistant" && m.content && String(m.content).trim().length > 0);
+      const currentMood = state.overrideMood || lastAssistant?.mood_tag || session.current_mood || "neutral";
       const portraitUrl = char.expressions?.[currentMood] || char.expressions?.neutral || "";
 
       $("stageCharName").textContent = char.name;
@@ -694,24 +1049,33 @@
         $("stageBgImg").classList.add("hidden");
       }
 
+      updateLiveCharacterEmotion(currentMood);
+
       if (portraitUrl) {
         $("stagePortraitImg").src = portraitUrl;
+        $("stagePortraitImg").dataset.mood = currentMood;
         $("stagePortraitImg").classList.remove("hidden");
         $("stagePortraitFallback").classList.add("hidden");
       } else {
         $("stagePortraitImg").classList.add("hidden");
-        $("stagePortraitFallback").textContent = char.name.slice(0, 1).toUpperCase();
         $("stagePortraitFallback").classList.remove("hidden");
       }
 
-      if (lastAssistant) {
+      if (state.streaming && state.messages[state.messages.length - 1]?.role === "assistant" && !state.messages[state.messages.length - 1]?.content) {
+        $("dramaSpeaker").textContent = char.name;
+        $("dramaDialogueText").textContent = "กำลังคิดคำตอบ...";
+        $("dramaTypingBadge").classList.remove("hidden");
+        $("dramaSpeakBtn").classList.add("hidden");
+      } else if (lastAssistant) {
         $("dramaSpeaker").textContent = char.name;
         $("dramaDialogueText").textContent = lastAssistant.content;
-        $("dramaSpeakBtn").classList.remove("hidden");
+        $("dramaTypingBadge").classList.toggle("hidden", !state.streaming);
+        $("dramaSpeakBtn").classList.toggle("hidden", state.streaming || !lastAssistant.id);
         $("dramaSpeakBtn").onclick = () => playVoice(lastAssistant.id, $("dramaSpeakBtn"));
       } else {
         $("dramaSpeaker").textContent = "Prologue";
         $("dramaDialogueText").textContent = char.scenario_prompt || `Start talking with ${char.name}...`;
+        $("dramaTypingBadge").classList.add("hidden");
         $("dramaSpeakBtn").classList.add("hidden");
       }
 
@@ -768,6 +1132,79 @@
       }
     }
 
+    function setCharacterTalking(isTalking) {
+      const rig = $("liveAnimeRig");
+      if (rig) rig.dataset.talking = isTalking ? "true" : "false";
+      $("dramaTypingBadge")?.classList.toggle("hidden", !isTalking);
+    }
+
+    function updateLiveCharacterEmotion(mood) {
+      const cleanMood = MOODS.includes(mood) ? mood : "neutral";
+      const rig = $("liveAnimeRig");
+      if (!rig) return;
+      rig.dataset.mood = cleanMood;
+
+      // Highlight active mood chip
+      document.querySelectorAll(".mood-chip").forEach((btn) => {
+        const active = btn.dataset.setMood === cleanMood;
+        btn.className = active
+          ? "mood-chip px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#497bff] text-white shadow-sm transition"
+          : "mood-chip px-2 py-0.5 rounded-full text-[11px] font-medium text-[#1e293b] hover:bg-indigo-50 transition";
+      });
+
+      // Toggle floating mood particles
+      document.querySelectorAll(".mood-fx").forEach((el) => el.classList.add("hidden"));
+      const fx = document.querySelector(`.mood-fx-${cleanMood}`);
+      if (fx) fx.classList.remove("hidden");
+
+      // Toggle mouth shape
+      MOODS.forEach((m) => {
+        const mEl = $(`mouth-${m}`);
+        if (mEl) mEl.classList.toggle("hidden", m !== cleanMood);
+      });
+
+      // Toggle eyes (Happy uses arched closed eyes, others use open anime eyes)
+      $("eyesOpenGroup")?.classList.toggle("hidden", cleanMood === "happy");
+      $("eyesHappyGroup")?.classList.toggle("hidden", cleanMood !== "happy");
+      $("eyesSadTears")?.classList.toggle("hidden", cleanMood !== "sad");
+
+      // Shift eye gaze & blush intensity
+      const irises = $("eyeIrises");
+      const blush = $("rigBlush");
+      const shyLines = $("rigShyLines");
+      if (irises) {
+        if (cleanMood === "shy") irises.setAttribute("transform", "translate(-3, 1)");
+        else if (cleanMood === "pout") irises.setAttribute("transform", "translate(3, -1)");
+        else if (cleanMood === "surprised") irises.setAttribute("transform", "scale(0.94) translate(9, 8)");
+        else irises.setAttribute("transform", "translate(0, 0)");
+      }
+      if (blush) {
+        blush.setAttribute("opacity", cleanMood === "shy" ? "0.95" : cleanMood === "happy" || cleanMood === "pout" ? "0.7" : "0.4");
+      }
+      if (shyLines) {
+        shyLines.classList.toggle("hidden", cleanMood !== "shy");
+      }
+
+      // Morph eyebrow angles per emotion
+      const bL = $("browLeft");
+      const bR = $("browRight");
+      if (bL && bR) {
+        if (cleanMood === "shy" || cleanMood === "sad") {
+          bL.setAttribute("d", "M103,118 Q117,113 131,110");
+          bR.setAttribute("d", "M169,110 Q183,113 197,118");
+        } else if (cleanMood === "pout") {
+          bL.setAttribute("d", "M103,110 Q117,114 131,118");
+          bR.setAttribute("d", "M169,118 Q183,114 197,110");
+        } else if (cleanMood === "surprised") {
+          bL.setAttribute("d", "M103,110 Q117,102 131,110");
+          bR.setAttribute("d", "M169,110 Q183,102 197,110");
+        } else {
+          bL.setAttribute("d", "M103,115 Q117,109 131,114");
+          bR.setAttribute("d", "M169,114 Q183,109 197,115");
+        }
+      }
+    }
+
     async function playVoice(messageId, btnEl) {
       if (!messageId) return;
       const origText = btnEl?.textContent || "Play voice";
@@ -778,12 +1215,17 @@
           body: JSON.stringify({ message_id: messageId })
         });
         const player = $("ttsPlayer");
+        player.onplay = () => setCharacterTalking(true);
+        player.onended = () => setCharacterTalking(false);
+        player.onpause = () => setCharacterTalking(false);
+        player.onerror = () => setCharacterTalking(false);
         player.src = res.audio_url;
         await player.play();
         const found = state.messages.find((m) => m.id === messageId);
         if (found) found.audio_url = res.audio_url;
         if (btnEl) btnEl.textContent = "Play cached voice";
       } catch (err) {
+        setCharacterTalking(false);
         showInlineError(err.message);
         if (btnEl) btnEl.textContent = origText;
       } finally {
@@ -795,6 +1237,7 @@
       const text = String(rawText || "").trim();
       if (!text || state.streaming || !state.activeSessionId) return;
 
+      state.overrideMood = null;
       state.streaming = true;
       $("sendBtn").disabled = true;
       $("chatInput").value = "";
@@ -803,6 +1246,7 @@
       const tempAssistant = { id: null, role: "assistant", content: "", mood_tag: "neutral", choices: [], created_at: new Date().toISOString() };
       state.messages.push(tempUser, tempAssistant);
       renderStage();
+      setCharacterTalking(true);
 
       try {
         const response = await fetch("/api/chat", {
@@ -861,10 +1305,25 @@
         state.messages.pop();
         renderStage();
       } finally {
+        setCharacterTalking(false);
         state.streaming = false;
         $("sendBtn").disabled = false;
       }
     }
+
+    // Wire up quick emotion preview buttons & character click reaction
+    document.querySelectorAll(".mood-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.overrideMood = btn.dataset.setMood;
+        renderStage();
+      });
+    });
+
+    $("stagePortraitFallback")?.addEventListener("click", () => {
+      const idx = MOODS.indexOf($("liveAnimeRig")?.dataset.mood || "neutral");
+      state.overrideMood = MOODS[(idx + 1) % MOODS.length];
+      renderStage();
+    });
 
     // Event Wiring
     $("pinForm").addEventListener("submit", async (e) => {
