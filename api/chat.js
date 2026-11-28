@@ -3,6 +3,28 @@ import { verifyPin, getSupabase, getGenAI, embedText } from "./_lib/clients.js";
 const STATE_START = "<<<STATE>>>";
 const STATE_END = "<<<END>>>";
 const VALID_MOODS = new Set(["neutral", "happy", "shy", "pout", "sad", "surprised"]);
+const VALID_POSES = new Set([
+  "holding_coffee",
+  "wiping_towel",
+  "holding_hands",
+  "leaning_close",
+  "touching_lips",
+  "resting_chin",
+  "umbrella_walk",
+  "serving_counter"
+]);
+const VALID_OUTFITS = new Set(["barista_apron", "casual_cardigan", "evening_dress", "raincoat"]);
+const VALID_CAMERAS = new Set(["normal", "closeup", "wide"]);
+const VALID_SCENES = new Set([
+  "cafe_counter",
+  "cafe_table",
+  "cafe_window_seat",
+  "cafe_evening",
+  "street_rain",
+  "cozy_room",
+  "balcony_night",
+  "park_day"
+]);
 const ROLEPLAY_SAFETY_SETTINGS = [
   { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
   { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
@@ -35,8 +57,8 @@ ${recallBlock}
 กฎการโต้ตอบ:
 1. ตอบเป็นภาษาไทยที่เป็นธรรมชาติ สมจริง มีอารมณ์และความต่อเนื่องตามบุคลิก ห้ามหลุดบทบาทและห้ามพูดถึงระบบ AI
 2. รักษาระดับเนื้อหาแบบโรแมนติก/ดราม่า/สวมบทบาท (PG-13 ถึง R-15 โดยไม่ลามกอนาจาร)
-3. หลังจบบทพูดและการบรรยาย ให้ขึ้นบรรทัดใหม่แล้วแนบบล็อกสถานะ JSON ปิดท้ายในรูปแบบเป๊ะๆ ดังนี้เสมอ:
-${STATE_START}{"mood":"neutral|happy|shy|pout|sad|surprised","scene_note":"สรุปบรรยากาศสั้นๆ 1 ประโยค","relationship_delta":0,"choices":["ตัวเลือกที่ 1","ตัวเลือกที่ 2","ตัวเลือกที่ 3"]}${STATE_END}`;
+3. หลังจบบทพูดและการบรรยาย ให้ขึ้นบรรทัดใหม่แล้วแนบบล็อกสถานะ JSON ปิดท้ายในรูปแบบเป๊ะๆ ดังนี้เสมอ (เลือก scene_id, action_pose, outfit และ camera_distance ให้ตรงกับการกระทำและสถานที่ที่เปลี่ยนไปในเทิร์นนั้นจริงๆ):
+${STATE_START}{"mood":"neutral|happy|shy|pout|sad|surprised","scene_id":"cafe_counter|cafe_table|cafe_window_seat|cafe_evening|street_rain|cozy_room|balcony_night|park_day","action_pose":"holding_coffee|wiping_towel|holding_hands|leaning_close|touching_lips|resting_chin|umbrella_walk|serving_counter","outfit":"barista_apron|casual_cardigan|evening_dress|raincoat","camera_distance":"normal|closeup|wide","scene_note":"สรุปฉากและการกระทำปัจจุบันสั้นๆ 1 ประโยค","relationship_delta":0,"choices":["ตัวเลือกที่ 1","ตัวเลือกที่ 2","ตัวเลือกที่ 3"]}${STATE_END}`;
 }
 
 async function compactMemoryLedger(ai, supabase, character, recentTurns) {
@@ -232,7 +254,17 @@ export default async function handler(req, res) {
 
     // แยกเนื้อหาบทพูดออกจาก JSON State ท้ายข้อความ
     let cleanReply = fullRaw;
-    let parsedState = { mood: session.current_mood || "neutral", scene_note: "", relationship_delta: 0, choices: [] };
+    const prevVisual = character.memory_ledger?.visual_state || {};
+    let parsedState = {
+      mood: session.current_mood || "neutral",
+      scene_id: prevVisual.scene_id || "cafe_table",
+      action_pose: prevVisual.action_pose || "holding_coffee",
+      outfit: prevVisual.outfit || "barista_apron",
+      camera_distance: prevVisual.camera_distance || "normal",
+      scene_note: "",
+      relationship_delta: 0,
+      choices: []
+    };
     const startIdx = fullRaw.indexOf(STATE_START);
 
     if (startIdx !== -1) {
@@ -244,11 +276,15 @@ export default async function handler(req, res) {
       try {
         const obj = JSON.parse(jsonStr);
         if (VALID_MOODS.has(obj.mood)) parsedState.mood = obj.mood;
+        if (VALID_SCENES.has(obj.scene_id)) parsedState.scene_id = obj.scene_id;
+        if (VALID_POSES.has(obj.action_pose)) parsedState.action_pose = obj.action_pose;
+        if (VALID_OUTFITS.has(obj.outfit)) parsedState.outfit = obj.outfit;
+        if (VALID_CAMERAS.has(obj.camera_distance)) parsedState.camera_distance = obj.camera_distance;
         if (typeof obj.scene_note === "string") parsedState.scene_note = obj.scene_note;
         if (typeof obj.relationship_delta === "number") parsedState.relationship_delta = obj.relationship_delta;
         if (Array.isArray(obj.choices)) parsedState.choices = obj.choices.slice(0, 3);
       } catch {
-        // คงค่า default mood หาก JSON ท้ายข้อความไม่สมบูรณ์
+        // คงค่า default หาก JSON ท้ายข้อความไม่สมบูรณ์
       }
     } else {
       const leftover = fullRaw.slice(emittedLength);
@@ -260,6 +296,12 @@ export default async function handler(req, res) {
     const currentLedger = character.memory_ledger || { relationship_level: 10, permanent_facts: [], promises: [], shared_memories: [] };
     const nextRel = Math.max(0, Math.min(100, (currentLedger.relationship_level || 10) + (parsedState.relationship_delta || 0)));
     currentLedger.relationship_level = nextRel;
+    currentLedger.visual_state = {
+      scene_id: parsedState.scene_id,
+      action_pose: parsedState.action_pose,
+      outfit: parsedState.outfit,
+      camera_distance: parsedState.camera_distance
+    };
 
     // บันทึกคำตอบ AI + อัปเดตสถานะ Session และ Character แบบขนานทั้งหมด
     const [, savedAssistantRes] = await Promise.all([
@@ -312,6 +354,7 @@ export default async function handler(req, res) {
       message_id: savedAssistantRes.id,
       content: cleanReply,
       mood: parsedState.mood,
+      visual_state: currentLedger.visual_state,
       scene_note: parsedState.scene_note,
       choices: parsedState.choices,
       turn_count: nextTurnCount,
