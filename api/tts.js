@@ -52,7 +52,7 @@ export function extractSpokenDialogue(rawContent) {
   if (quotedSegments.length > 0) {
     // กรองคำเรียกชื่อสั้นๆ ที่ถูกครอบเครื่องหมายคำพูดในย่อหน้าบรรยายออก (เช่น ในฐานะ "แม่เม") หากมีประโยคบทพูดจริงอยู่แล้ว
     const fullSentences = quotedSegments.filter(
-      (s) => s.length > 10 || /[!?.~ค่ะคะนะจ๊ะเลยเหรอไหมไงสิอื้มอืมโอ๊ยฮ่า]/.test(s)
+      (s) => s.length > 10 || /(?:[!?.~]|ค่ะ|คะ|นะ|จ๊ะ|เลย|เหรอ|ไหม|ไง|สิ|อื้ม|อืม|โอ๊ย|ฮ่า)/.test(s)
     );
     candidate = (fullSentences.length > 0 ? fullSentences : quotedSegments).join(" ");
   } else {
