@@ -51,6 +51,30 @@ export default async function handler(req, res) {
       return res.status(200).json({ quota_summary: buildQuotaSummary({}, validModel.id) });
     }
 
+    // 1.6 สลับเปิด/ปิด โหมด 18+ (Adult Mode On/Off) ระหว่างสนทนา
+    if (req.method === "POST" && action === "toggle_adult_mode") {
+      const { character_id, adult_mode } = req.body || {};
+      const isAdult = Boolean(adult_mode);
+      if (character_id) {
+        const { data: char } = await supabase
+          .from("characters")
+          .select("memory_ledger")
+          .eq("id", character_id)
+          .single();
+        const ledger = char?.memory_ledger || {};
+        ledger.adult_mode = isAdult;
+        if (!isAdult && ledger.visual_state?.outfit === "intimate_bare") {
+          ledger.visual_state.outfit = "home_loungewear";
+        }
+        await supabase
+          .from("characters")
+          .update({ memory_ledger: ledger, updated_at: new Date().toISOString() })
+          .eq("id", character_id);
+        return res.status(200).json({ adult_mode: isAdult, memory_ledger: ledger });
+      }
+      return res.status(200).json({ adult_mode: isAdult });
+    }
+
     // 2. ดึงประวัติแชท 100% ของ Session (ไม่มีการตัดข้อความเก่าทิ้ง)
     if (req.method === "GET" && action === "messages") {
       const { session_id } = req.query;

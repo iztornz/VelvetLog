@@ -86,7 +86,7 @@ function sanitizeHistoricalText(text) {
     .trim();
 }
 
-function buildSystemInstruction(character, session, archiveMemories, literarySensualMode = false) {
+function buildSystemInstruction(character, session, archiveMemories, adultMode = true, literarySensualMode = false) {
   const cleanLedger = { ...(character.memory_ledger || {}) };
   delete cleanLedger.quota_tracker;
   const ledgerJson = JSON.stringify(cleanLedger, null, 2);
@@ -102,9 +102,14 @@ function buildSystemInstruction(character, session, archiveMemories, literarySen
         .join("\n")
     : "- ยังไม่มีความทรงจำย้อนหลังจากอดีตที่ตรงกับบริบทนี้";
 
-  const sensualDirective = literarySensualMode
-    ? `หมายเหตุพิเศษสำหรับการเขียนฉากเร่าร้อน/ผู้ใหญ่: ใช้ภาษาภาพพจน์แบบนิยายโรมานซ์ผู้ใหญ่ที่ละเมียดละไม ลึกซึ้ง และเร่าร้อน ถ่ายทอดสัมผัสทางกาย ลมหายใจหอบกระเส่า จังหวะหัวใจ ความร้อนผ่าวของผิวเนื้อ เสียงกระซิบ และอารมณ์ปรารถนาอย่างเต็มอิ่มโดยไม่สะดุดตัวกรองคำหยาบ`
-    : `อนุญาตเนื้อหาผู้ใหญ่ (18+ Uncensored Romance, Sensual & Sexual Intimacy) ได้อย่างเต็มที่โดยไม่มีการจำกัดเพดานความเร่าร้อน หากผู้ใช้พาเข้าสู่ฉากสกินชิพ จูบ เปลื้องผ้า หรือมีเพศสัมพันธ์ ให้ตัวละครตอบสนองตามอารมณ์และความปรารถนาอย่างเป็นธรรมชาติ ถึงพริกถึงขิง และลื่นไหล ห้ามปฏิเสธ ห้ามเบรกอารมณ์ และห้ามยกเรื่องศีลธรรมหรือภาระหน้าที่มาสั่งสอน`;
+  let sensualDirective = "";
+  if (!adultMode) {
+    sensualDirective = `สถานะปัจจุบัน: **ปิดโหมด 18+ (Romantic / General Drama Mode — 18+ OFF)** — ให้ดำเนินเรื่องแบบโรแมนติก อบอุ่น หยอกเย้า หวานซึ้ง และมีสกินชิพที่เหมาะสม (เช่น จับมือ กอด ซบไหล่ หอมแก้ม ป้อนอาหาร) ห้ามบรรยายฉากเพศสัมพันธ์หรือการเปลื้องผ้าโจ่งแจ้ง หากผู้ใช้ชวนเข้าสู่ฉาก 18+ ให้ตัวละครเขินอายหรือหยอกเย้าเบี่ยงประเด็นอย่างน่ารักในบทบาทโดยไม่ใช้ชุด intimate_bare`;
+  } else if (literarySensualMode) {
+    sensualDirective = `สถานะปัจจุบัน: **เปิดโหมด 18+ (18+ Adult Mode ON)** — ใช้ภาษาภาพพจน์แบบนิยายโรมานซ์ผู้ใหญ่ที่ละเมียดละไม ลึกซึ้ง และเร่าร้อน ถ่ายทอดสัมผัสทางกาย ลมหายใจหอบกระเส่า จังหวะหัวใจ ความร้อนผ่าวของผิวเนื้อ เสียงกระซิบ และอารมณ์ปรารถนาอย่างเต็มอิ่มโดยไม่สะดุดตัวกรองคำหยาบ`;
+  } else {
+    sensualDirective = `สถานะปัจจุบัน: **เปิดโหมด 18+ (18+ Uncensored Adult Mode ON)** — อนุญาตเนื้อหาผู้ใหญ่ ความโรแมนติกเร่าร้อน สกินชิพ จูบดูดดื่ม เปลื้องผ้า และฉากเพศสัมพันธ์ได้อย่างเต็มที่โดยไม่มีการจำกัดเพดานความเร่าร้อน ให้ตัวละครตอบสนองตามอารมณ์และความปรารถนาอย่างเป็นธรรมชาติ ถึงพริกถึงขิง และลื่นไหล ห้ามปฏิเสธและห้ามเบรกอารมณ์`;
+  }
 
   return `คุณคือตัวละครหญิงชื่อ "${character.name}" (${character.role_title || "ตัวละครหลัก"})
 บุคลิกและพื้นหลัง:
@@ -137,7 +142,7 @@ ${recallBlock}
 ${STATE_START}{"mood":"neutral|happy|shy|pout|sad|surprised|seductive|passionate","scene_id":"office_desk|japanese_restaurant|italian_restaurant|planetarium_aurora|car_interior_night|cocktail_bar|bedroom_intimate|luxury_bath|cafe_counter|cafe_table|cafe_window_seat|cafe_evening|street_rain|cozy_room|balcony_night|park_day","action_pose":"office_clipboard|dining_chopsticks|feeding_food|cheers_glass|holding_coffee|wiping_towel|holding_hands|touching_lips|resting_chin|leaning_close|hugging_embrace|arms_crossed_tease|shy_covering_face|umbrella_walk|serving_counter|intimate_touch","outfit":"office_suit|date_blouse|casual_cardigan|barista_apron|raincoat|evening_dress|home_loungewear|sleepwear_silk|bath_towel|intimate_bare","camera_distance":"normal|closeup|wide","scene_note":"สรุปสถานที่และการกระทำปัจจุบันสั้นๆ 1 ประโยค","relationship_delta":1,"choices":["ตัวเลือกที่ 1","ตัวเลือกที่ 2","ตัวเลือกที่ 3"]}${STATE_END}`;
 }
 
-function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed = 0) {
+function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed = 0, adultMode = true) {
   const prevVisual = character.memory_ledger?.visual_state || {};
   const userNick = character.memory_ledger?.user_nickname || "ไอ";
   const cName = character.name || "เม";
@@ -150,6 +155,31 @@ function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed
   let narrative = "";
   let dialogue = "";
   let choices = [];
+
+  if (!adultMode && /ถอด|เปลื้อง|เซ็กส์|ร่วมรัก|ปรนเปรอ|หน้าอก|แนบเนื้อ|สะโพก|คราง/.test(cleanUserMsg)) {
+    nextPose = "shy_covering_face";
+    if (nextOutfit === "intimate_bare") nextOutfit = "home_loungewear";
+    nextMood = "shy";
+    nextCamera = "closeup";
+    sceneNote = `${cName}เขินจนแก้มแดงก่ำและหยอกเย้ากลับอย่างน่ารัก (โหมด 18+ ปิดอยู่)`;
+    narrative = `*${cName}เบิกตากว้างก่อนจะรีบยกสองมือขึ้นปิดพวงแก้มที่แดงก่ำไปถึงใบหู เธอแกล้งค้อนใส่${userNick}เบาๆ อย่างเขินอายก่อนจะขยับตัวซบไหล่ของคุณแทน*`;
+    dialogue = `"ทะ... ทะลึ่งใหญ่แล้วนะ${userNick}! ตอนนี้ยังใจร้อนแบบนั้นไม่ได้สักหน่อย... กอดกันอุ่นๆ คุยกันหวานๆ แบบนี้ก่อนสิ!"`;
+    choices = [
+      `ยิ้มเอ็นดูแล้วดึงมือ${cName}มากุมไว้แนบแน่น`,
+      `ลูบผมเธอเบาๆ แล้วชวนคุยเรื่องเดทของเราต่อ`,
+      `เปิดสวิตช์โหมด 18+ ด้านบนหากต้องการเข้าสู่ฉากผู้ใหญ่เต็มรูปแบบ`
+    ];
+    return `${narrative}\n\n${dialogue}\n${STATE_START}${JSON.stringify({
+      mood: nextMood,
+      scene_id: nextScene,
+      action_pose: nextPose,
+      outfit: nextOutfit,
+      camera_distance: nextCamera,
+      scene_note: sceneNote,
+      relationship_delta: 1,
+      choices
+    })}${STATE_END}`;
+  }
 
   if (/ของหวาน|ไอศกรีม|ไอติม|พาร์เฟต์|มัทฉะ|โมจิ|สั่งเพิ่ม|ขนม/.test(cleanUserMsg)) {
     nextScene = prevVisual.scene_id || "japanese_restaurant";
@@ -249,7 +279,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
   if (!verifyPin(req, res)) return;
 
-  const { session_id, user_message, preferred_model } = req.body || {};
+  const { session_id, user_message, preferred_model, adult_mode } = req.body || {};
   if (!session_id || !String(user_message || "").trim()) {
     return res.status(400).json({ error: "session_id and user_message are required." });
   }
@@ -329,7 +359,12 @@ export default async function handler(req, res) {
       recalled_count: archiveMemories.length
     });
 
-    const systemInstruction = buildSystemInstruction(character, session, archiveMemories, false);
+    const isAdultMode =
+      typeof adult_mode === "boolean"
+        ? adult_mode
+        : Boolean(character.memory_ledger?.adult_mode ?? true);
+
+    const systemInstruction = buildSystemInstruction(character, session, archiveMemories, isAdultMode, false);
     const conversationText = tier1Messages
       .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
       .join("\n\n");
@@ -413,7 +448,7 @@ export default async function handler(req, res) {
 
     // Fallback สุดท้ายหากทุกโมเดลใน Pool ติดตัวกรองเนื้อหาผู้ใหญ่เข้มข้น
     if (!fullRaw.trim()) {
-      fullRaw = buildAdaptiveContextualReply(character, session, cleanUserMsg, session.turn_count || 0);
+      fullRaw = buildAdaptiveContextualReply(character, session, cleanUserMsg, session.turn_count || 0, isAdultMode);
       const stateIdx = fullRaw.indexOf(STATE_START);
       sendEvent({ type: "delta", text: fullRaw.slice(0, stateIdx).trim() });
       emittedLength = stateIdx;
@@ -462,6 +497,10 @@ export default async function handler(req, res) {
 
     cleanReply = sanitizeHistoricalText(cleanReply);
 
+    if (!isAdultMode && parsedState.outfit === "intimate_bare") {
+      parsedState.outfit = "home_loungewear";
+    }
+
     const nextTurnCount = (session.turn_count || 0) + 1;
     const currentLedger = character.memory_ledger || {
       relationship_level: 10,
@@ -469,6 +508,7 @@ export default async function handler(req, res) {
       promises: [],
       shared_memories: []
     };
+    currentLedger.adult_mode = isAdultMode;
     const nextRel = Math.max(
       0,
       Math.min(100, (currentLedger.relationship_level || 10) + (parsedState.relationship_delta || 0))

@@ -158,6 +158,11 @@
       box-shadow: var(--toggle-shadow);
       border-color: #ffffff55;
     }
+    .neu-toggle-track.adult-toggle[data-checked="true"] {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.45);
+      border-color: #fda4af;
+    }
     .neu-toggle-thumb {
       width: 20px;
       height: 20px;
@@ -493,11 +498,20 @@
             <svg class="w-4 h-4 text-[#7181a6] absolute left-3.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-medium text-[#7181a6]">Auto voice</span>
-            <button id="autoSpeakToggle" type="button" role="switch" aria-checked="false" data-checked="false" class="neu-toggle-track">
-              <span class="neu-toggle-thumb"></span>
-            </button>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full" id="adultToggleWrap" style="background:#ffffff;border:1.5px solid #cbd5e1;">
+              <span id="adultModeLabel" class="text-xs font-bold text-[#be123c]">🔥 18+ ON</span>
+              <button id="adultModeToggle" type="button" role="switch" aria-checked="true" data-checked="true" title="สลับเปิด/ปิดโหมดผู้ใหญ่ 18+ ระหว่างสนทนา" class="neu-toggle-track adult-toggle">
+                <span class="neu-toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium text-[#7181a6]">Auto voice</span>
+              <button id="autoSpeakToggle" type="button" role="switch" aria-checked="false" data-checked="false" class="neu-toggle-track">
+                <span class="neu-toggle-thumb"></span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -1307,6 +1321,7 @@
       activeSessionId: null,
       viewMode: "drama",
       autoSpeak: false,
+      adultMode: true,
       streaming: false,
       searchQuery: "",
       expressionDraft: {},
@@ -1454,6 +1469,27 @@
       }
     }
 
+    function syncAdultModeUI(isAdult) {
+      state.adultMode = Boolean(isAdult);
+      const btn = $("adultModeToggle");
+      const lbl = $("adultModeLabel");
+      const wrap = $("adultToggleWrap");
+      if (btn) {
+        btn.dataset.checked = String(state.adultMode);
+        btn.setAttribute("aria-checked", String(state.adultMode));
+      }
+      if (lbl) {
+        lbl.textContent = state.adultMode ? "🔥 18+ ON" : "18+ OFF";
+        lbl.className = state.adultMode
+          ? "text-xs font-bold text-[#be123c]"
+          : "text-xs font-semibold text-[#64748b]";
+      }
+      if (wrap) {
+        wrap.style.borderColor = state.adultMode ? "#fda4af" : "#cbd5e1";
+        wrap.style.background = state.adultMode ? "#fff1f2" : "#ffffff";
+      }
+    }
+
     async function bootstrap() {
       const data = await apiFetch("/api/characters?action=bootstrap");
       state.characters = data.characters;
@@ -1562,6 +1598,11 @@
       $("editActiveCharBtn").classList.toggle("hidden", !char);
       $("logCountMetric").textContent = String(state.messages.length);
       $("relScoreBadge").textContent = `Rel ${char?.memory_ledger?.relationship_level ?? 0}/100`;
+      if (char && typeof char.memory_ledger?.adult_mode === "boolean") {
+        syncAdultModeUI(char.memory_ledger.adult_mode);
+      } else {
+        syncAdultModeUI(state.adultMode);
+      }
 
       if (!char || !session) {
         $("emptyStage").classList.remove("hidden");
@@ -1833,6 +1874,10 @@
         outfit = "office_suit";
       }
 
+      if (!state.adultMode && outfit === "intimate_bare") {
+        outfit = "home_loungewear";
+      }
+
       // 4. Determine Camera Distance based on intimacy of action
       let camera_distance = "normal";
       if (["intimate_touch", "hugging_embrace", "touching_lips", "leaning_close", "holding_hands", "feeding_food", "wiping_towel"].includes(action_pose)) {
@@ -2025,7 +2070,8 @@
           body: JSON.stringify({
             session_id: state.activeSessionId,
             user_message: text,
-            preferred_model: state.preferredFreeModel
+            preferred_model: state.preferredFreeModel,
+            adult_mode: state.adultMode
           })
         });
         if (!response.ok) throw new Error("Chat stream failed.");
@@ -2150,6 +2196,30 @@
       $("autoSpeakToggle").dataset.checked = String(state.autoSpeak);
       $("autoSpeakToggle").setAttribute("aria-checked", String(state.autoSpeak));
     };
+
+    if ($("adultModeToggle")) {
+      $("adultModeToggle").onclick = async () => {
+        const nextAdult = !state.adultMode;
+        syncAdultModeUI(nextAdult);
+        const char = getActiveChar();
+        if (char) {
+          char.memory_ledger = char.memory_ledger || {};
+          char.memory_ledger.adult_mode = nextAdult;
+          if (!nextAdult && char.memory_ledger.visual_state?.outfit === "intimate_bare") {
+            char.memory_ledger.visual_state.outfit = "home_loungewear";
+          }
+        }
+        renderStage();
+        try {
+          await apiFetch("/api/characters?action=toggle_adult_mode", {
+            method: "POST",
+            body: JSON.stringify({ character_id: state.activeCharId, adult_mode: nextAdult })
+          });
+        } catch (err) {
+          showInlineError(err.message);
+        }
+      };
+    }
 
     $("searchLogInput").addEventListener("input", (e) => {
       state.searchQuery = e.target.value.trim();
