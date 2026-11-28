@@ -1,0 +1,279 @@
+import { verifyPin, getSupabase, getGenAI, embedText } from "./_lib/clients.js";
+
+const STATE_START = "<<<STATE>>>";
+const STATE_END = "<<<END>>>";
+const VALID_MOODS = new Set(["neutral", "happy", "shy", "pout", "sad", "surprised"]);
+
+function buildSystemInstruction(character, session, archiveMemories) {
+  const ledgerJson = JSON.stringify(character.memory_ledger || {}, null, 2);
+  const recallBlock = archiveMemories.length
+    ? archiveMemories
+        .map((m) => `- [${new Date(m.created_at).toLocaleDateString("th-TH")}] ${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
+        .join("\n")
+    : "- ยังไม่มีความทรงจำย้อนหลังจากอดีตที่ตรงกับบริบทนี้";
+
+  return `คุณคือตัวละครหญิงชื่อ "${character.name}" (${character.role_title || "ตัวละครหลัก"})
+บุคลิกและพื้นหลัง:
+${character.persona_prompt}
+
+ฉากและสถานการณ์ปัจจุบัน (โหมด ${session.mode === "episode" ? "Episode นิยายภาพ" : "1:1 Soul แชทส่วนตัว"}):
+${character.scenario_prompt || "พูดคุยใกล้ชิดตามธรรมชาติ"}
+
+[TIER 2: PERMANENT MEMORY LEDGER — ห้ามลืมข้อเท็จจริงเหล่านี้เด็ดขาด]
+${ledgerJson}
+
+[TIER 3: SEMANTIC ARCHIVE RECALL — คำพูดจริงจากอดีตที่เกี่ยวข้อง]
+${recallBlock}
+
+กฎการโต้ตอบ:
+1. ตอบเป็นภาษาไทยที่เป็นธรรมชาติ สมจริง มีอารมณ์และความต่อเนื่องตามบุคลิก ห้ามหลุดบทบาทและห้ามพูดถึงระบบ AI
+2. รักษาระดับเนื้อหาแบบโรแมนติก/ดราม่า/สวมบทบาท (PG-13 ถึง R-15 โดยไม่ลามกอนาจาร)
+3. หลังจบบทพูดและการบรรยาย ให้ขึ้นบรรทัดใหม่แล้วแนบบล็อกสถานะ JSON ปิดท้ายในรูปแบบเป๊ะๆ ดังนี้เสมอ:
+${STATE_START}{"mood":"neutral|happy|shy|pout|sad|surprised","scene_note":"สรุปบรรยากาศสั้นๆ 1 ประโยค","relationship_delta":0,"choices":["ตัวเลือกที่ 1","ตัวเลือกที่ 2","ตัวเลือกที่ 3"]}${STATE_END}`;
+}
+
+async function compactMemoryLedger(ai, supabase, character, recentTurns) {
+  const transcript = recentTurns
+    .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
+    .join("\n");
+
+  const prompt = `อัปเดต Memory Ledger ปัจจุบันจากบทสนทนาล่าสุด โดยคงข้อเท็จจริงเดิมไว้และเพิ่มเฉพาะข้อเท็จจริงถาวรใหม่ (ชื่อเล่น, คำสัญญา, เหตุการณ์สำคัญ, ความชอบ/ไม่ชอบ) ตอบเป็น JSON ล้วนตามโครงสร้างเดิมเท่านั้น
+
+Ledger เดิม:
+${JSON.stringify(character.memory_ledger || {})}
+
+บทสนทนาล่าสุด:
+${transcript}`;
+
+  try {
+    const result = await ai.models.generateContent({
+      model: "gemini-3.5-flash-lite",
+      contents: prompt,
+      config: { temperature: 0.2, maxOutputTokens: 1024 }
+    });
+    const raw = (result.text || "").replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(raw);
+    await supabase
+      .from("characters")
+      .update({ memory_ledger: parsed, updated_at: new Date().toISOString() })
+      .eq("id", character.id);
+    return parsed;
+  } catch (err) {
+    console.error("Ledger compaction skipped:", err?.message || err);
+    return null;
+  }
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
+  if (!verifyPin(req, res)) return;
+
+  const { session_id, user_message } = req.body || {};
+  if (!session_id || !String(user_message || "").trim()) {
+    return res.status(400).json({ error: "session_id and user_message are required." });
+  }
+
+  const supabase = getSupabase();
+  const ai = getGenAI();
+
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+
+  const sendEvent = (payload) => {
+    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+  };
+
+  try {
+    // โหลดข้อมูล Session และตัวละครหญิง
+    const { data: session, error: sErr } = await supabase
+      .from("sessions")
+      .select("*, characters(*)")
+      .eq("id", session_id)
+      .single();
+    if (sErr || !session) throw new Error("Session not found.");
+    const character = session.characters;
+
+    // สร้าง Embedding ของข้อความผู้ใช้เพื่อบันทึก 100% Log และใช้ค้นหา Tier 3 Recall
+    const cleanUserMsg = String(user_message).trim();
+    const userEmbedding = await embedText(ai, cleanUserMsg);
+
+    // บันทึกข้อความผู้ใช้ลง PostgreSQL 100% ทันที
+    const { data: savedUserMsg, error: uInsertErr } = await supabase
+      .from("messages")
+      .insert({
+        session_id,
+        character_id: character.id,
+        role: "user",
+        content: cleanUserMsg,
+        embedding: userEmbedding
+      })
+      .select("id, created_at")
+      .single();
+    if (uInsertErr) throw uInsertErr;
+
+    // Tier 1: ดึง 40 ข้อความล่าสุดเป๊ะๆ (Exact Window)
+    const { data: recentDesc, error: rErr } = await supabase
+      .from("messages")
+      .select("id, role, content, created_at")
+      .eq("session_id", session_id)
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if (rErr) throw rErr;
+
+    const tier1Messages = (recentDesc || []).reverse();
+    const excludeIds = tier1Messages.map((m) => m.id);
+
+    // Tier 3: ดึงข้อความจากคลัง 100% ที่เก่ากว่า 40 Turns ล่าสุดด้วย pgvector
+    let archiveMemories = [];
+    if (userEmbedding) {
+      const { data: recalled } = await supabase.rpc("match_session_messages", {
+        p_session_id: session_id,
+        p_query_embedding: userEmbedding,
+        p_match_count: 6,
+        p_exclude_ids: excludeIds
+      });
+      archiveMemories = (recalled || []).filter((r) => r.similarity >= 0.55);
+    }
+
+    sendEvent({
+      type: "meta",
+      user_message_id: savedUserMsg.id,
+      recalled_count: archiveMemories.length
+    });
+
+    const systemInstruction = buildSystemInstruction(character, session, archiveMemories);
+    const conversationText = tier1Messages
+      .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${m.content}`)
+      .join("\n\n");
+
+    const stream = await ai.interactions.create({
+      model: "gemini-3.8-flash",
+      system_instruction: systemInstruction,
+      input: `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name}:`,
+      stream: true,
+      generation_config: {
+        temperature: 0.85,
+        max_output_tokens: 2048
+      }
+    });
+
+    // สตรีมเฉพาะเนื้อหาบทพูด โดยกันไม่ให้แท็ก <<<STATE>>> หลุดโชว์บนหน้าจอ
+    let fullRaw = "";
+    let emittedLength = 0;
+    let inStateBlock = false;
+    const GUARD_TAIL = STATE_START.length;
+
+    for await (const event of stream) {
+      if (event.event_type === "step.delta" && event.delta?.text) {
+        fullRaw += event.delta.text;
+        if (!inStateBlock) {
+          const stateIdx = fullRaw.indexOf(STATE_START);
+          if (stateIdx !== -1) {
+            const remainingClean = fullRaw.slice(emittedLength, stateIdx);
+            if (remainingClean) sendEvent({ type: "delta", text: remainingClean });
+            emittedLength = stateIdx;
+            inStateBlock = true;
+          } else if (fullRaw.length - emittedLength > GUARD_TAIL) {
+            const safeEnd = fullRaw.length - GUARD_TAIL;
+            const chunk = fullRaw.slice(emittedLength, safeEnd);
+            if (chunk) sendEvent({ type: "delta", text: chunk });
+            emittedLength = safeEnd;
+          }
+        }
+      }
+    }
+
+    // แยกเนื้อหาบทพูดออกจาก JSON State ท้ายข้อความ
+    let cleanReply = fullRaw;
+    let parsedState = { mood: session.current_mood || "neutral", scene_note: "", relationship_delta: 0, choices: [] };
+    const startIdx = fullRaw.indexOf(STATE_START);
+
+    if (startIdx !== -1) {
+      cleanReply = fullRaw.slice(0, startIdx).trim();
+      const endIdx = fullRaw.indexOf(STATE_END, startIdx);
+      const jsonStr = fullRaw
+        .slice(startIdx + STATE_START.length, endIdx !== -1 ? endIdx : undefined)
+        .trim();
+      try {
+        const obj = JSON.parse(jsonStr);
+        if (VALID_MOODS.has(obj.mood)) parsedState.mood = obj.mood;
+        if (typeof obj.scene_note === "string") parsedState.scene_note = obj.scene_note;
+        if (typeof obj.relationship_delta === "number") parsedState.relationship_delta = obj.relationship_delta;
+        if (Array.isArray(obj.choices)) parsedState.choices = obj.choices.slice(0, 3);
+      } catch {
+        // คงค่า default mood หาก JSON ท้ายข้อความไม่สมบูรณ์
+      }
+    } else {
+      const leftover = fullRaw.slice(emittedLength);
+      if (leftover) sendEvent({ type: "delta", text: leftover });
+      cleanReply = fullRaw.trim();
+    }
+
+    // บันทึกคำตอบ AI 100% + Embedding ลงฐานข้อมูล
+    const assistantEmbedding = await embedText(ai, cleanReply);
+    const { data: savedAssistant, error: aInsertErr } = await supabase
+      .from("messages")
+      .insert({
+        session_id,
+        character_id: character.id,
+        role: "assistant",
+        content: cleanReply,
+        mood_tag: parsedState.mood,
+        choices: parsedState.choices,
+        embedding: assistantEmbedding
+      })
+      .select("id, created_at")
+      .single();
+    if (aInsertErr) throw aInsertErr;
+
+    const nextTurnCount = (session.turn_count || 0) + 1;
+
+    // อัปเดตสถานะ Session และระดับความสัมพันธ์
+    const currentLedger = character.memory_ledger || { relationship_level: 10, permanent_facts: [], promises: [], shared_memories: [] };
+    const nextRel = Math.max(0, Math.min(100, (currentLedger.relationship_level || 10) + (parsedState.relationship_delta || 0)));
+    currentLedger.relationship_level = nextRel;
+
+    await Promise.all([
+      supabase
+        .from("sessions")
+        .update({
+          current_mood: parsedState.mood,
+          scene_note: parsedState.scene_note || session.scene_note,
+          turn_count: nextTurnCount,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", session_id),
+      supabase
+        .from("characters")
+        .update({ memory_ledger: currentLedger, updated_at: new Date().toISOString() })
+        .eq("id", character.id)
+    ]);
+
+    // ทุกๆ 15 Turns สกัด Tier 2 Memory Ledger อัตโนมัติ (โดยไม่ลบ Raw Log)
+    let updatedLedger = currentLedger;
+    if (nextTurnCount % 15 === 0) {
+      const compacted = await compactMemoryLedger(ai, supabase, { ...character, memory_ledger: currentLedger }, [
+        ...tier1Messages.slice(-20),
+        { role: "assistant", content: cleanReply }
+      ]);
+      if (compacted) updatedLedger = compacted;
+    }
+
+    sendEvent({
+      type: "done",
+      message_id: savedAssistant.id,
+      content: cleanReply,
+      mood: parsedState.mood,
+      scene_note: parsedState.scene_note,
+      choices: parsedState.choices,
+      turn_count: nextTurnCount,
+      memory_ledger: updatedLedger
+    });
+    res.end();
+  } catch (err) {
+    console.error("chat API error:", err);
+    sendEvent({ type: "error", error: err.message || "Stream failed." });
+    res.end();
+  }
+}

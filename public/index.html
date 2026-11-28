@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelvetLog — Personal Story & Memory Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-surface: linear-gradient(145deg, #e8edfc, #f2f5ff);
+      --bg-base: #ecf0fd;
+      --text-head: #1e293b;
+      --text-muted: #7181a6;
+      --border-spec: 1px solid #ffffffb8;
+      --shadow-card: 12px 12px 24px #ccd4f0, -12px -12px 24px #ffffff;
+      --shadow-card-sm: 6px 6px 14px #ccd4f0, -6px -6px 14px #ffffff;
+      --shadow-inset: inset 6px 6px 12px #ccd4f0, inset -6px -6px 12px #ffffff;
+      --shadow-inset-deep: inset 8px 8px 16px #c3cce9, inset -6px -6px 12px #ffffff;
+      --cta-grad: linear-gradient(105deg, #43c9ff, #497bff 48%, #9b38ff);
+      --cta-shadow: 0 8px 15px #6b72ed4d, inset 0 2px 2px #ffffff75, inset 0 -3px 5px #5b35dd45;
+      --toggle-grad: linear-gradient(135deg, #48bdff, #873cff);
+      --toggle-shadow: 0 4px 10px #7764ff45;
+      --ease-recover: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-surface);
+      color: var(--text-head);
+      font-family: "Plus Jakarta Sans", "Noto Sans Thai", "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono-metric {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .neu-card {
+      background: var(--bg-surface);
+      border-radius: 24px;
+      border: var(--border-spec);
+      box-shadow: var(--shadow-card);
+    }
+
+    .neu-card-inner {
+      background: var(--bg-surface);
+      border-radius: 16px;
+      border: var(--border-spec);
+      box-shadow: var(--shadow-card-sm);
+    }
+
+    .neu-well {
+      background: var(--bg-surface);
+      border-radius: 20px;
+      border: var(--border-spec);
+      box-shadow: var(--shadow-inset);
+    }
+
+    .neu-pill-input {
+      background: var(--bg-surface);
+      border-radius: 50px;
+      border: var(--border-spec);
+      box-shadow: var(--shadow-inset);
+      color: var(--text-head);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .neu-pill-input::placeholder { color: var(--text-muted); }
+    .neu-pill-input:focus {
+      outline: none;
+      border-color: #497bff80;
+      box-shadow: var(--shadow-inset), 0 0 0 3px #497bff24;
+    }
+
+    .neu-textarea {
+      background: var(--bg-surface);
+      border-radius: 20px;
+      border: var(--border-spec);
+      box-shadow: var(--shadow-inset);
+      color: var(--text-head);
+      transition: box-shadow 0.3s ease;
+    }
+    .neu-textarea:focus {
+      outline: none;
+      border-color: #497bff80;
+      box-shadow: var(--shadow-inset), 0 0 0 3px #497bff24;
+    }
+
+    /* 3-Stage Tactile Physics: Wind-up Hover -> 80ms Active Compression -> Cubic-Bezier Recovery */
+    .neu-btn {
+      background: var(--bg-surface);
+      border-radius: 50px;
+      border: var(--border-spec);
+      box-shadow: var(--shadow-card-sm);
+      color: var(--text-head);
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-recover), box-shadow 0.3s var(--ease-recover), color 0.2s ease;
+    }
+    .neu-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 8px 10px 20px #c5ceec, -8px -8px 20px #ffffff;
+    }
+    .neu-btn:active:not(:disabled) {
+      transform: scale(0.98);
+      box-shadow: var(--shadow-inset-deep);
+      transition-duration: 80ms;
+    }
+    .neu-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--shadow-card-sm), 0 0 0 3px #497bff40;
+    }
+    .neu-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .neu-cta {
+      background: var(--cta-grad);
+      border-radius: 50px;
+      border: 1px solid #ffffff65;
+      box-shadow: var(--cta-shadow);
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-recover), box-shadow 0.3s var(--ease-recover), filter 0.2s ease;
+    }
+    .neu-cta:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+      box-shadow: 0 12px 22px #6b72ed60, inset 0 2px 3px #ffffff88, inset 0 -3px 6px #5b35dd55;
+    }
+    .neu-cta:active:not(:disabled) {
+      transform: scale(0.98);
+      box-shadow: inset 0 4px 10px #3e289c80;
+      transition-duration: 80ms;
+    }
+    .neu-cta:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Tactile Toggle Switch */
+    .neu-toggle-track {
+      width: 48px;
+      height: 28px;
+      border-radius: 50px;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-inset);
+      border: var(--border-spec);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .neu-toggle-track[data-checked="true"] {
+      background: var(--toggle-grad);
+      box-shadow: var(--toggle-shadow);
+      border-color: #ffffff55;
+    }
+    .neu-toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px #1e293b33;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.3s var(--ease-recover);
+    }
+    .neu-toggle-track[data-checked="true"] .neu-toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Skeleton Pulse */
+    .neu-skeleton {
+      background: linear-gradient(90deg, #dde4f7 25%, #eff3ff 50%, #dde4f7 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: 12px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c5cfec; border-radius: 50px; }
+  </style>
+</head>
+<body class="p-3 md:p-5">
+
+  <!-- PIN Lock Gate -->
+  <div id="pinModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(232, 237, 252, 0.88); backdrop-filter: blur(12px);">
+    <div class="neu-card w-full max-w-sm p-8 space-y-6">
+      <div class="space-y-2">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: var(--cta-grad); box-shadow: var(--cta-shadow);">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <h1 class="text-xl font-bold text-[#1e293b]">VelvetLog Private Access</h1>
+        <p class="text-sm text-[#7181a6]">Enter your personal PIN to unlock character memories and secure server streaming.</p>
+      </div>
+      <form id="pinForm" class="space-y-4">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter private PIN" class="neu-pill-input w-full px-5 py-3.5 text-sm" required />
+        <p id="pinError" class="hidden text-xs font-medium text-rose-600 px-2"></p>
+        <button id="pinSubmitBtn" type="submit" class="neu-cta w-full py-3.5 text-sm font-semibold">Unlock workspace</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2-Tier App Shell -->
+  <div id="appShell" class="hidden max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[calc(100vh-40px)]">
+
+    <!-- Tier 1: Left Sidebar (Macro Domains) -->
+    <aside class="lg:col-span-3 neu-card p-5 flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold tracking-tight text-[#1e293b]">VelvetLog</h2>
+          <p class="text-xs text-[#7181a6]">Personal Story Archive</p>
+        </div>
+        <button id="openCharModalBtn" class="neu-cta px-4 py-2 text-xs font-semibold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>New character</span>
+        </button>
+      </div>
+
+      <!-- Female Character Roster -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#7181a6]">Characters</span>
+          <span id="charCountMetric" class="mono-metric text-xs font-semibold text-[#1e293b]">0</span>
+        </div>
+        <div id="characterList" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Sessions under Selected Character -->
+      <div class="space-y-2.5 flex-1 flex flex-col min-h-0">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#7181a6]">Story logs</span>
+          <button id="newSessionBtn" class="neu-btn px-3 py-1 text-xs font-medium">New log</button>
+        </div>
+        <div id="sessionList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+      </div>
+
+      <!-- Tier 2 Memory Ledger Summary -->
+      <div class="neu-well p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#1e293b]">Memory ledger</span>
+          <span id="relScoreBadge" class="mono-metric text-xs font-semibold text-[#497bff]">Rel 0/100</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="neu-card-inner p-2.5">
+            <div class="text-[#7181a6] text-[11px]">Saved messages</div>
+            <div id="logCountMetric" class="mono-metric font-semibold text-[#1e293b] text-sm mt-0.5">0</div>
+          </div>
+          <div class="neu-card-inner p-2.5">
+            <div class="text-[#7181a6] text-[11px]">Archive recall</div>
+            <div id="recallMetric" class="mono-metric font-semibold text-[#1e293b] text-sm mt-0.5">0 hits</div>
+          </div>
+        </div>
+        <button id="openMemoryBtn" class="neu-btn w-full py-2 text-xs font-medium">Inspect permanent memory</button>
+      </div>
+    </aside>
+
+    <!-- Tier 2: Main Content Area -->
+    <main class="lg:col-span-9 flex flex-col gap-5 min-h-0">
+
+      <!-- Top Header with Sub-Navigation Tabs & Search -->
+      <header class="neu-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <button id="tabDrama" class="neu-cta px-4 py-2 text-xs font-semibold">Drama view</button>
+          <button id="tabNovel" class="neu-btn px-4 py-2 text-xs font-semibold">Novel archive</button>
+          <button id="editActiveCharBtn" class="neu-btn px-4 py-2 text-xs font-medium hidden">Edit character</button>
+        </div>
+
+        <div class="flex items-center gap-4 flex-1 justify-end">
+          <div class="relative w-full max-w-xs">
+            <input id="searchLogInput" type="search" placeholder="Search 100% chat log..." class="neu-pill-input w-full pl-10 pr-4 py-2 text-xs" />
+            <svg class="w-4 h-4 text-[#7181a6] absolute left-3.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-medium text-[#7181a6]">Auto voice</span>
+            <button id="autoSpeakToggle" type="button" role="switch" aria-checked="false" data-checked="false" class="neu-toggle-track">
+              <span class="neu-toggle-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Global Inline Error Banner -->
+      <div id="inlineErrorBanner" class="hidden neu-card-inner px-4 py-3 text-xs font-medium text-rose-700 border border-rose-200 flex items-center justify-between">
+        <span id="inlineErrorText"></span>
+        <button id="dismissErrorBtn" class="text-rose-500 font-semibold ml-4">Dismiss</button>
+      </div>
+
+      <!-- Active Stage Container -->
+      <section class="neu-card p-5 flex-1 flex flex-col gap-4 min-h-[540px]">
+
+        <!-- Empty State Well -->
+        <div id="emptyStage" class="neu-well flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-[#497bff] neu-card-inner">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          </div>
+          <div class="space-y-1 max-w-sm">
+            <h3 class="text-base font-bold text-[#1e293b]">Create your first character</h3>
+            <p class="text-xs text-[#7181a6] leading-relaxed">Add a female character with her expression portraits and scenario. Every message is stored permanently until you choose to delete the log.</p>
+          </div>
+          <button id="emptyCreateBtn" class="neu-cta px-6 py-3 text-xs font-semibold">Create character</button>
+        </div>
+
+        <!-- Drama View (Visual Novel Mode) -->
+        <div id="dramaView" class="hidden flex-1 flex flex-col gap-4 min-h-0">
+          <div id="vnStage" class="relative rounded-2xl overflow-hidden flex-1 min-h-[300px] flex items-end justify-center border border-white/70" style="background: linear-gradient(160deg, #d7e1fb 0%, #eef2ff 100%);">
+            <img id="stageBgImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-85 transition-opacity duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1e293b]/75 via-[#1e293b]/15 to-transparent"></div>
+
+            <!-- Mood & Scene Pill -->
+            <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
+              <div class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#1e293b] bg-white/80 backdrop-blur-md">
+                <span id="stageCharName">Character</span>
+                <span class="text-[#7181a6] mx-1.5">/</span>
+                <span id="stageMoodTag" class="capitalize text-[#497bff]">neutral</span>
+              </div>
+              <span id="stageSceneNote" class="px-3.5 py-1.5 rounded-full text-xs text-white/95 bg-[#1e293b]/55 backdrop-blur-md truncate max-w-md"></span>
+            </div>
+
+            <!-- Female Character Expression Portrait -->
+            <img id="stagePortraitImg" src="" alt="Character portrait" class="hidden relative z-10 max-h-[340px] object-contain drop-shadow-2xl transition-all duration-300" />
+            <div id="stagePortraitFallback" class="relative z-10 mb-28 w-24 h-24 rounded-full neu-card flex items-center justify-center text-2xl font-bold text-[#497bff]">?</div>
+
+            <!-- Visual Novel Dialogue Overlay -->
+            <div class="absolute bottom-4 left-4 right-4 z-20 rounded-2xl p-4 bg-white/90 backdrop-blur-md border border-white shadow-lg space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span id="dramaSpeaker" class="text-xs font-bold text-[#497bff]">—</span>
+                <button id="dramaSpeakBtn" class="neu-btn px-3 py-1 text-xs font-medium flex items-center gap-1.5 hidden">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                  <span>Play voice</span>
+                </button>
+              </div>
+              <p id="dramaDialogueText" class="text-sm leading-relaxed text-[#1e293b] max-h-32 overflow-y-auto whitespace-pre-wrap"></p>
+            </div>
+          </div>
+
+          <!-- Suggested Choices -->
+          <div id="choiceContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Novel View (100% Scrollable Archive) -->
+        <div id="novelView" class="hidden flex-1 neu-well p-4 overflow-y-auto space-y-3 max-h-[520px]"></div>
+
+        <!-- Loading Skeleton (Hidden by Default) -->
+        <div id="loadingSkeleton" class="hidden space-y-2 px-2">
+          <div class="neu-skeleton h-4 w-1/3"></div>
+          <div class="neu-skeleton h-4 w-2/3"></div>
+        </div>
+
+        <!-- Composer Bar -->
+        <form id="chatForm" class="hidden flex items-center gap-3 pt-1">
+          <button id="micBtn" type="button" title="Speak Thai input" class="neu-btn w-12 h-12 shrink-0 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          </button>
+          <input id="chatInput" type="text" placeholder="Type your dialogue or action..." class="neu-pill-input flex-1 px-5 py-3.5 text-sm" autocomplete="off" />
+          <button id="sendBtn" type="submit" class="neu-cta px-6 py-3.5 text-sm font-semibold shrink-0">Send</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Personal Character Manager Modal -->
+  <div id="charModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4" style="background: rgba(30, 41, 59, 0.35); backdrop-filter: blur(8px);">
+    <div class="neu-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="charModalTitle" class="text-lg font-bold text-[#1e293b]">New female character</h3>
+        <button id="closeCharModalBtn" class="neu-btn px-3.5 py-1.5 text-xs font-medium">Close</button>
+      </div>
+
+      <form id="charForm" class="space-y-4">
+        <input type="hidden" id="charIdInput" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-[#7181a6] px-2">Name</label>
+            <input id="charNameInput" type="text" placeholder="e.g. ริน (Rin)" class="neu-pill-input w-full px-4 py-2.5 text-sm" required />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-[#7181a6] px-2">Role / archetype</label>
+            <input id="charRoleInput" type="text" placeholder="e.g. เพื่อนสมัยเด็ก / รุ่นพี่ร้านกาแฟ" class="neu-pill-input w-full px-4 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-[#7181a6] px-2">Female TTS voice</label>
+            <select id="charVoiceInput" class="neu-pill-input w-full px-4 py-2.5 text-sm">
+              <option value="Aoede">Aoede (Warm & natural)</option>
+              <option value="Kore">Kore (Clear & composed)</option>
+              <option value="Leda">Leda (Soft & gentle)</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-[#7181a6] px-2">Scene background image</label>
+            <input id="bgFileInput" type="file" accept="image/*" class="neu-pill-input w-full px-4 py-2 text-xs" />
+            <input id="bgUrlInput" type="hidden" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-[#7181a6] px-2">Personality & speaking style</label>
+          <textarea id="charPersonaInput" rows="3" placeholder="กำหนดนิสัย วิธีแทนตัว วิธีเรียกคุณ และโทนคำพูด..." class="neu-textarea w-full p-4 text-sm" required></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-[#7181a6] px-2">Default opening scenario</label>
+          <textarea id="charScenarioInput" rows="2" placeholder="ฉากเริ่มต้นหรือบริบทความสัมพันธ์..." class="neu-textarea w-full p-4 text-sm"></textarea>
+        </div>
+
+        <!-- 6-Expression Pack Upload Grid -->
+        <div class="neu-well p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#1e293b]">Expression pack (PNG/WebP)</span>
+            <span class="text-[11px] text-[#7181a6]">Auto-switches based on AI mood tag</span>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="expressionInputsGrid"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button id="deleteCharBtn" type="button" class="hidden neu-btn px-4 py-2.5 text-xs font-semibold text-rose-600">Delete character</button>
+          <button id="saveCharBtn" type="submit" class="neu-cta px-6 py-2.5 text-sm font-semibold ml-auto">Save character</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Memory Ledger Inspector Modal -->
+  <div id="memoryModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4" style="background: rgba(30, 41, 59, 0.35); backdrop-filter: blur(8px);">
+    <div class="neu-card w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#1e293b]">Tier 2 permanent memory ledger</h3>
+        <button id="closeMemoryBtn" class="neu-btn px-3.5 py-1.5 text-xs font-medium">Close</button>
+      </div>
+      <pre id="memoryJsonPre" class="neu-well p-4 text-xs mono-metric overflow-x-auto max-h-80 text-[#1e293b]"></pre>
+      <div class="flex justify-end">
+        <button id="deleteActiveSessionBtn" class="neu-btn px-4 py-2 text-xs font-semibold text-rose-600">Delete current chat log</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="ttsPlayer" class="hidden"></audio>
+
+  <script>
+    const MOODS = ["neutral", "happy", "shy", "pout", "sad", "surprised"];
+    const state = {
+      pin: sessionStorage.getItem("velvetlog_pin") || "",
+      characters: [],
+      sessions: [],
+      messages: [],
+      activeCharId: null,
+      activeSessionId: null,
+      viewMode: "drama",
+      autoSpeak: false,
+      streaming: false,
+      searchQuery: "",
+      expressionDraft: {}
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showInlineError(msg) {
+      $("inlineErrorText").textContent = msg;
+      $("inlineErrorBanner").classList.remove("hidden");
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        "Content-Type": "application/json",
+        "x-app-pin": state.pin,
+        ...(options.headers || {})
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        sessionStorage.removeItem("velvetlog_pin");
+        state.pin = "";
+        $("pinModal").classList.remove("hidden");
+        throw new Error("Invalid PIN. Please sign in again.");
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed.");
+      return data;
+    }
+
+    // Build 6 expression upload slots
+    function renderExpressionSlots(existing = {}) {
+      state.expressionDraft = { ...existing };
+      const grid = $("expressionInputsGrid");
+      grid.innerHTML = "";
+      MOODS.forEach((mood) => {
+        const url = state.expressionDraft[mood] || "";
+        const card = document.createElement("div");
+        card.className = "neu-card-inner p-2.5 space-y-1.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold capitalize text-[#1e293b]">${mood}</span>
+            <span id="expStatus-${mood}" class="text-[10px] font-medium ${url ? "text-emerald-600" : "text-[#7181a6]"}">${url ? "Loaded" : "Empty"}</span>
+          </div>
+          <input type="file" accept="image/*" data-mood="${mood}" class="exp-file-input text-[11px] w-full text-[#7181a6]" />
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll(".exp-file-input").forEach((inp) => {
+        inp.addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          const mood = e.target.dataset.mood;
+          if (!file) return;
+          const badge = $(`expStatus-${mood}`);
+          badge.textContent = "Uploading...";
+          try {
+            const url = await uploadFile(file);
+            state.expressionDraft[mood] = url;
+            badge.textContent = "Loaded";
+            badge.className = "text-[10px] font-medium text-emerald-600";
+          } catch (err) {
+            badge.textContent = "Failed";
+            badge.className = "text-[10px] font-medium text-rose-600";
+            showInlineError(err.message);
+          }
+        });
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFile(file) {
+      const base64Data = await fileToBase64(file);
+      const res = await apiFetch("/api/characters?action=upload_asset", {
+        method: "POST",
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type || "image/png",
+          base64Data
+        })
+      });
+      return res.url;
+    }
+
+    async function bootstrap() {
+      const data = await apiFetch("/api/characters?action=bootstrap");
+      state.characters = data.characters;
+      state.sessions = data.sessions;
+
+      if (!state.activeCharId && state.characters.length) {
+        state.activeCharId = state.characters[0].id;
+      }
+      renderSidebar();
+      if (state.activeCharId) {
+        const charSessions = state.sessions.filter((s) => s.character_id === state.activeCharId);
+        if (!state.activeSessionId || !charSessions.some((s) => s.id === state.activeSessionId)) {
+          state.activeSessionId = charSessions[0]?.id || null;
+        }
+        if (state.activeSessionId) {
+          await loadMessages(state.activeSessionId);
+        } else {
+          state.messages = [];
+          renderStage();
+        }
+      } else {
+        renderStage();
+      }
+    }
+
+    async function loadMessages(sessionId) {
+      $("loadingSkeleton").classList.remove("hidden");
+      try {
+        const data = await apiFetch(`/api/characters?action=messages&session_id=${encodeURIComponent(sessionId)}`);
+        state.messages = data.messages || [];
+        renderStage();
+      } finally {
+        $("loadingSkeleton").classList.add("hidden");
+      }
+    }
+
+    function getActiveChar() {
+      return state.characters.find((c) => c.id === state.activeCharId) || null;
+    }
+    function getActiveSession() {
+      return state.sessions.find((s) => s.id === state.activeSessionId) || null;
+    }
+
+    function renderSidebar() {
+      $("charCountMetric").textContent = String(state.characters.length);
+      const cList = $("characterList");
+      cList.innerHTML = "";
+
+      if (!state.characters.length) {
+        cList.innerHTML = `<div class="neu-well p-3 text-xs text-[#7181a6] text-center">No characters yet</div>`;
+      } else {
+        state.characters.forEach((char) => {
+          const active = char.id === state.activeCharId;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `${active ? "neu-cta text-white" : "neu-btn text-[#1e293b]"} w-full px-4 py-2.5 text-left flex items-center justify-between`;
+          btn.innerHTML = `
+            <div class="truncate">
+              <div class="text-xs font-semibold truncate">${escapeHtml(char.name)}</div>
+              <div class="text-[11px] truncate ${active ? "text-white/80" : "text-[#7181a6]"}">${escapeHtml(char.role_title || "Companion")}</div>
+            </div>
+            <span class="mono-metric text-[11px] shrink-0 ml-2">${char.memory_ledger?.relationship_level ?? 10}</span>
+          `;
+          btn.onclick = async () => {
+            state.activeCharId = char.id;
+            const firstSess = state.sessions.find((s) => s.character_id === char.id);
+            state.activeSessionId = firstSess ? firstSess.id : null;
+            renderSidebar();
+            if (state.activeSessionId) await loadMessages(state.activeSessionId);
+            else { state.messages = []; renderStage(); }
+          };
+          cList.appendChild(btn);
+        });
+      }
+
+      const sList = $("sessionList");
+      sList.innerHTML = "";
+      const filteredSessions = state.sessions.filter((s) => s.character_id === state.activeCharId);
+      if (!filteredSessions.length) {
+        sList.innerHTML = `<div class="neu-well p-3 text-xs text-[#7181a6] text-center">Click "New log" to start</div>`;
+      } else {
+        filteredSessions.forEach((sess) => {
+          const active = sess.id === state.activeSessionId;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `${active ? "neu-cta text-white" : "neu-card-inner text-[#1e293b]"} w-full px-3.5 py-2.5 text-left flex items-center justify-between transition-all`;
+          btn.innerHTML = `
+            <span class="text-xs font-medium truncate">${escapeHtml(sess.title)}</span>
+            <span class="mono-metric text-[11px] ${active ? "text-white/85" : "text-[#7181a6]"}">${sess.turn_count || 0}t</span>
+          `;
+          btn.onclick = async () => {
+            state.activeSessionId = sess.id;
+            renderSidebar();
+            await loadMessages(sess.id);
+          };
+          sList.appendChild(btn);
+        });
+      }
+    }
+
+    function renderStage() {
+      const char = getActiveChar();
+      const session = getActiveSession();
+
+      $("editActiveCharBtn").classList.toggle("hidden", !char);
+      $("logCountMetric").textContent = String(state.messages.length);
+      $("relScoreBadge").textContent = `Rel ${char?.memory_ledger?.relationship_level ?? 0}/100`;
+
+      if (!char || !session) {
+        $("emptyStage").classList.remove("hidden");
+        $("dramaView").classList.add("hidden");
+        $("novelView").classList.add("hidden");
+        $("chatForm").classList.add("hidden");
+        return;
+      }
+
+      $("emptyStage").classList.add("hidden");
+      $("chatForm").classList.remove("hidden");
+      $("dramaView").classList.toggle("hidden", state.viewMode !== "drama");
+      $("novelView").classList.toggle("hidden", state.viewMode !== "novel");
+
+      // Update Drama Visual Novel stage
+      const lastAssistant = [...state.messages].reverse().find((m) => m.role === "assistant");
+      const currentMood = lastAssistant?.mood_tag || session.current_mood || "neutral";
+      const portraitUrl = char.expressions?.[currentMood] || char.expressions?.neutral || "";
+
+      $("stageCharName").textContent = char.name;
+      $("stageMoodTag").textContent = currentMood;
+      $("stageSceneNote").textContent = session.scene_note || char.scenario_prompt || "";
+
+      if (char.background_url) {
+        $("stageBgImg").src = char.background_url;
+        $("stageBgImg").classList.remove("hidden");
+      } else {
+        $("stageBgImg").classList.add("hidden");
+      }
+
+      if (portraitUrl) {
+        $("stagePortraitImg").src = portraitUrl;
+        $("stagePortraitImg").classList.remove("hidden");
+        $("stagePortraitFallback").classList.add("hidden");
+      } else {
+        $("stagePortraitImg").classList.add("hidden");
+        $("stagePortraitFallback").textContent = char.name.slice(0, 1).toUpperCase();
+        $("stagePortraitFallback").classList.remove("hidden");
+      }
+
+      if (lastAssistant) {
+        $("dramaSpeaker").textContent = char.name;
+        $("dramaDialogueText").textContent = lastAssistant.content;
+        $("dramaSpeakBtn").classList.remove("hidden");
+        $("dramaSpeakBtn").onclick = () => playVoice(lastAssistant.id, $("dramaSpeakBtn"));
+      } else {
+        $("dramaSpeaker").textContent = "Prologue";
+        $("dramaDialogueText").textContent = char.scenario_prompt || `Start talking with ${char.name}...`;
+        $("dramaSpeakBtn").classList.add("hidden");
+      }
+
+      // Render Choices
+      const choiceBox = $("choiceContainer");
+      choiceBox.innerHTML = "";
+      const choices = lastAssistant?.choices || [];
+      choices.forEach((choiceText) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "neu-btn px-4 py-2 text-xs font-medium text-[#1e293b]";
+        chip.textContent = choiceText;
+        chip.onclick = () => sendChatMessage(choiceText);
+        choiceBox.appendChild(chip);
+      });
+
+      // Render Novel 100% Archive View
+      const novel = $("novelView");
+      const q = state.searchQuery.toLowerCase();
+      const visibleMsgs = q
+        ? state.messages.filter((m) => m.content.toLowerCase().includes(q))
+        : state.messages;
+
+      novel.innerHTML = "";
+      if (!visibleMsgs.length) {
+        novel.innerHTML = `<div class="text-xs text-[#7181a6] text-center py-8">No messages match this view.</div>`;
+      } else {
+        visibleMsgs.forEach((m) => {
+          const isUser = m.role === "user";
+          const row = document.createElement("div");
+          row.className = `flex ${isUser ? "justify-end" : "justify-start"}`;
+          row.innerHTML = `
+            <div class="max-w-[82%] p-4 space-y-2 ${isUser ? "neu-cta text-white rounded-3xl" : "neu-card-inner text-[#1e293b]"}">
+              <div class="flex items-center justify-between gap-4 text-[11px] ${isUser ? "text-white/80" : "text-[#7181a6]"}">
+                <span class="font-semibold">${isUser ? "You" : escapeHtml(char.name)}</span>
+                <span class="mono-metric">${new Date(m.created_at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}</span>
+              </div>
+              <p class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(m.content)}</p>
+              ${!isUser && m.id ? `
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-[10px] uppercase tracking-wider text-[#497bff] font-semibold">${escapeHtml(m.mood_tag || "neutral")}</span>
+                  <button data-tts-id="${m.id}" class="tts-inline-btn neu-btn px-3 py-1 text-[11px] font-medium">
+                    ${m.audio_url ? "Play cached voice" : "Generate voice"}
+                  </button>
+                </div>` : ""}
+            </div>
+          `;
+          novel.appendChild(row);
+        });
+        novel.querySelectorAll(".tts-inline-btn").forEach((btn) => {
+          btn.onclick = () => playVoice(btn.dataset.ttsId, btn);
+        });
+        novel.scrollTop = novel.scrollHeight;
+      }
+    }
+
+    async function playVoice(messageId, btnEl) {
+      if (!messageId) return;
+      const origText = btnEl?.textContent || "Play voice";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Loading voice..."; }
+      try {
+        const res = await apiFetch("/api/tts", {
+          method: "POST",
+          body: JSON.stringify({ message_id: messageId })
+        });
+        const player = $("ttsPlayer");
+        player.src = res.audio_url;
+        await player.play();
+        const found = state.messages.find((m) => m.id === messageId);
+        if (found) found.audio_url = res.audio_url;
+        if (btnEl) btnEl.textContent = "Play cached voice";
+      } catch (err) {
+        showInlineError(err.message);
+        if (btnEl) btnEl.textContent = origText;
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    async function sendChatMessage(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text || state.streaming || !state.activeSessionId) return;
+
+      state.streaming = true;
+      $("sendBtn").disabled = true;
+      $("chatInput").value = "";
+
+      const tempUser = { id: null, role: "user", content: text, created_at: new Date().toISOString() };
+      const tempAssistant = { id: null, role: "assistant", content: "", mood_tag: "neutral", choices: [], created_at: new Date().toISOString() };
+      state.messages.push(tempUser, tempAssistant);
+      renderStage();
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-app-pin": state.pin },
+          body: JSON.stringify({ session_id: state.activeSessionId, user_message: text })
+        });
+        if (!response.ok) throw new Error("Chat stream failed.");
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+
+          for (const frame of frames) {
+            if (!frame.startsWith("data: ")) continue;
+            const evt = JSON.parse(frame.slice(6));
+            if (evt.type === "meta") {
+              tempUser.id = evt.user_message_id;
+              $("recallMetric").textContent = `${evt.recalled_count} hits`;
+            } else if (evt.type === "delta") {
+              tempAssistant.content += evt.text;
+              $("dramaDialogueText").textContent = tempAssistant.content;
+              if (state.viewMode === "novel") renderStage();
+            } else if (evt.type === "done") {
+              tempAssistant.id = evt.message_id;
+              tempAssistant.content = evt.content;
+              tempAssistant.mood_tag = evt.mood;
+              tempAssistant.choices = evt.choices || [];
+              const sess = getActiveSession();
+              if (sess) {
+                sess.current_mood = evt.mood;
+                sess.scene_note = evt.scene_note || sess.scene_note;
+                sess.turn_count = evt.turn_count;
+              }
+              const char = getActiveChar();
+              if (char && evt.memory_ledger) char.memory_ledger = evt.memory_ledger;
+              renderSidebar();
+              renderStage();
+              if (state.autoSpeak && tempAssistant.id) {
+                playVoice(tempAssistant.id, $("dramaSpeakBtn"));
+              }
+            } else if (evt.type === "error") {
+              throw new Error(evt.error);
+            }
+          }
+        }
+      } catch (err) {
+        showInlineError(err.message);
+        state.messages.pop();
+        renderStage();
+      } finally {
+        state.streaming = false;
+        $("sendBtn").disabled = false;
+      }
+    }
+
+    // Event Wiring
+    $("pinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("pinError").classList.add("hidden");
+      $("pinSubmitBtn").disabled = true;
+      state.pin = $("pinInput").value.trim();
+      try {
+        await bootstrap();
+        sessionStorage.setItem("velvetlog_pin", state.pin);
+        $("pinModal").classList.add("hidden");
+        $("appShell").classList.remove("hidden");
+      } catch (err) {
+        $("pinError").textContent = err.message;
+        $("pinError").classList.remove("hidden");
+      } finally {
+        $("pinSubmitBtn").disabled = false;
+      }
+    });
+
+    $("dismissErrorBtn").onclick = () => $("inlineErrorBanner").classList.add("hidden");
+
+    $("tabDrama").onclick = () => {
+      state.viewMode = "drama";
+      $("tabDrama").className = "neu-cta px-4 py-2 text-xs font-semibold";
+      $("tabNovel").className = "neu-btn px-4 py-2 text-xs font-semibold";
+      renderStage();
+    };
+    $("tabNovel").onclick = () => {
+      state.viewMode = "novel";
+      $("tabNovel").className = "neu-cta px-4 py-2 text-xs font-semibold";
+      $("tabDrama").className = "neu-btn px-4 py-2 text-xs font-semibold";
+      renderStage();
+    };
+
+    $("autoSpeakToggle").onclick = () => {
+      state.autoSpeak = !state.autoSpeak;
+      $("autoSpeakToggle").dataset.checked = String(state.autoSpeak);
+      $("autoSpeakToggle").setAttribute("aria-checked", String(state.autoSpeak));
+    };
+
+    $("searchLogInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value.trim();
+      if (state.searchQuery && state.viewMode !== "novel") $("tabNovel").click();
+      else renderStage();
+    });
+
+    $("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendChatMessage($("chatInput").value);
+    });
+
+    // Web Speech API (Thai STT)
+    $("micBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showInlineError("Browser does not support SpeechRecognition.");
+      const rec = new SR();
+      rec.lang = "th-TH";
+      rec.interimResults = false;
+      $("micBtn").classList.add("neu-cta");
+      rec.onresult = (e) => {
+        $("chatInput").value = e.results[0][0].transcript;
+      };
+      rec.onerror = (e) => showInlineError(`Mic error: ${e.error}`);
+      rec.onend = () => $("micBtn").classList.remove("neu-cta");
+      rec.start();
+    };
+
+    // Character Manager Modal
+    function openCharModal(char = null) {
+      $("charModalTitle").textContent = char ? `Edit ${char.name}` : "New female character";
+      $("charIdInput").value = char?.id || "";
+      $("charNameInput").value = char?.name || "";
+      $("charRoleInput").value = char?.role_title || "";
+      $("charVoiceInput").value = char?.voice_name || "Aoede";
+      $("charPersonaInput").value = char?.persona_prompt || "";
+      $("charScenarioInput").value = char?.scenario_prompt || "";
+      $("bgUrlInput").value = char?.background_url || "";
+      $("deleteCharBtn").classList.toggle("hidden", !char);
+      renderExpressionSlots(char?.expressions || {});
+      $("charModal").classList.remove("hidden");
+    }
+
+    $("openCharModalBtn").onclick = () => openCharModal(null);
+    $("emptyCreateBtn").onclick = () => openCharModal(null);
+    $("editActiveCharBtn").onclick = () => openCharModal(getActiveChar());
+    $("closeCharModalBtn").onclick = () => $("charModal").classList.add("hidden");
+
+    $("bgFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        $("bgUrlInput").value = await uploadFile(file);
+      } catch (err) {
+        showInlineError(err.message);
+      }
+    });
+
+    $("charForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("saveCharBtn").disabled = true;
+      try {
+        const res = await apiFetch("/api/characters?action=upsert_character", {
+          method: "POST",
+          body: JSON.stringify({
+            id: $("charIdInput").value || undefined,
+            name: $("charNameInput").value,
+            role_title: $("charRoleInput").value,
+            voice_name: $("charVoiceInput").value,
+            persona_prompt: $("charPersonaInput").value,
+            scenario_prompt: $("charScenarioInput").value,
+            background_url: $("bgUrlInput").value,
+            expressions: state.expressionDraft
+          })
+        });
+        state.activeCharId = res.character.id;
+        // Auto-create first session if character has none
+        const hasSession = state.sessions.some((s) => s.character_id === res.character.id);
+        if (!hasSession) {
+          const sRes = await apiFetch("/api/characters?action=create_session", {
+            method: "POST",
+            body: JSON.stringify({ character_id: res.character.id, mode: "episode", title: `${res.character.name} — Episode 1` })
+          });
+          state.activeSessionId = sRes.session.id;
+        }
+        $("charModal").classList.add("hidden");
+        await bootstrap();
+      } catch (err) {
+        showInlineError(err.message);
+      } finally {
+        $("saveCharBtn").disabled = false;
+      }
+    });
+
+    $("newSessionBtn").onclick = async () => {
+      const char = getActiveChar();
+      if (!char) return;
+      const mode = confirm("OK = Episode mode (Visual Novel) / Cancel = 1:1 Soul chat") ? "episode" : "soul";
+      const title = prompt("Log title:", `${char.name} — ${mode === "episode" ? "Episode" : "Soul"} ${state.sessions.length + 1}`);
+      if (!title) return;
+      try {
+        const res = await apiFetch("/api/characters?action=create_session", {
+          method: "POST",
+          body: JSON.stringify({ character_id: char.id, mode, title })
+        });
+        state.activeSessionId = res.session.id;
+        await bootstrap();
+      } catch (err) {
+        showInlineError(err.message);
+      }
+    };
+
+    $("openMemoryBtn").onclick = () => {
+      const char = getActiveChar();
+      $("memoryJsonPre").textContent = JSON.stringify(char?.memory_ledger || {}, null, 2);
+      $("memoryModal").classList.remove("hidden");
+    };
+    $("closeMemoryBtn").onclick = () => $("memoryModal").classList.add("hidden");
+
+    $("deleteActiveSessionBtn").onclick = async () => {
+      if (!state.activeSessionId) return;
+      if (!confirm("Delete this entire chat log permanently? This cannot be undone.")) return;
+      try {
+        await apiFetch(`/api/characters?action=delete_session&session_id=${encodeURIComponent(state.activeSessionId)}`, { method: "DELETE" });
+        state.activeSessionId = null;
+        $("memoryModal").classList.add("hidden");
+        await bootstrap();
+      } catch (err) {
+        showInlineError(err.message);
+      }
+    };
+
+    $("deleteCharBtn").onclick = async () => {
+      const id = $("charIdInput").value;
+      if (!id || !confirm("Delete this character and all permanent chat logs?")) return;
+      try {
+        await apiFetch(`/api/characters?action=delete_character&character_id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        state.activeCharId = null;
+        state.activeSessionId = null;
+        $("charModal").classList.add("hidden");
+        await bootstrap();
+      } catch (err) {
+        showInlineError(err.message);
+      }
+    };
+
+    // Auto-unlock if PIN already cached in current browser session
+    if (state.pin) {
+      bootstrap()
+        .then(() => {
+          $("pinModal").classList.add("hidden");
+          $("appShell").classList.remove("hidden");
+        })
+        .catch(() => {
+          sessionStorage.removeItem("velvetlog_pin");
+          state.pin = "";
+        });
+    }
+  </script>
+</body>
+</html>
