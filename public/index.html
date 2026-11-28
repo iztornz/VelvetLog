@@ -249,6 +249,23 @@
       transform-origin: bottom center;
       transition: filter 0.45s ease, transform 0.5s var(--ease-recover);
     }
+    .vn-rig-root[data-mood="passionate"] {
+      animation: vnBreathe 1.9s ease-in-out infinite;
+    }
+    .vn-rig-root[data-pose="leaning_close"],
+    .vn-rig-root[data-pose="feeding_food"] {
+      transform: scale(1.06) translateY(6px);
+    }
+    .vn-rig-root[data-pose="hugging_embrace"],
+    .vn-rig-root[data-pose="intimate_touch"] {
+      transform: scale(1.13) translateY(12px);
+    }
+    .vn-rig-root[data-pose="arms_crossed_tease"] {
+      transform: rotate(1.8deg) translateX(4px);
+    }
+    .vn-rig-root[data-pose="shy_covering_face"] {
+      transform: translateY(5px) rotate(-2deg);
+    }
     #stagePortraitFallback {
       transition: transform 0.55s var(--ease-recover), filter 0.45s ease;
       transform-origin: bottom center;
@@ -278,8 +295,12 @@
     .vn-rig-root[data-mood="happy"] .vn-rig-head {
       animation: vnHappyBounce 2.2s ease-in-out infinite;
     }
-    .vn-rig-root[data-mood="shy"] .vn-rig-head {
+    .vn-rig-root[data-mood="shy"] .vn-rig-head,
+    .vn-rig-root[data-mood="seductive"] .vn-rig-head {
       animation: vnShyTilt 3.2s ease-in-out infinite;
+    }
+    .vn-rig-root[data-mood="passionate"] .vn-rig-head {
+      transform: rotate(-4.5deg) translateY(3px);
     }
     .vn-rig-root[data-mood="pout"] .vn-rig-head {
       animation: vnPoutTurn 2.8s ease-in-out infinite;
@@ -454,8 +475,8 @@
             <!-- Story-Related Scene Background Image -->
             <img id="stageBgImg" src="https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_table.png" alt="Scene background" class="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
 
-            <!-- Subtle Ambient Rain Overlay & Vignette for Depth -->
-            <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <!-- Dynamic Ambient Overlay (Rain only in rainy scenes, Bokeh/Aurora in indoor/night scenes) -->
+            <div id="stageRainLayer" class="absolute inset-0 pointer-events-none overflow-hidden hidden">
               <svg class="absolute inset-0 w-full h-full opacity-20" preserveAspectRatio="none" viewBox="0 0 800 450">
                 <line x1="120" y1="0" x2="105" y2="55" stroke="#e0e7ff" stroke-width="1.5" stroke-linecap="round" class="vn-rain-drop" />
                 <line x1="280" y1="-60" x2="265" y2="-5" stroke="#e0e7ff" stroke-width="1.2" stroke-linecap="round" class="vn-rain-drop" style="animation-delay:0.4s" />
@@ -465,7 +486,7 @@
               </svg>
             </div>
 
-            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none"></div>
+            <div id="stageLightingOverlay" class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none transition-colors duration-700"></div>
 
             <!-- Read-Only Story Situation & Automatic Emotion + Action Header -->
             <div class="absolute top-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
@@ -486,7 +507,7 @@
 
             <!-- Built-in Live2D-Style Expressive Anime Character Rig (Full View at Bottom of Stage, Unobstructed) -->
             <div id="stagePortraitFallback" class="relative z-10 mb-0 flex flex-col items-center justify-end">
-              <div id="liveAnimeRig" class="vn-rig-root relative w-[255px] h-[285px]" data-mood="neutral" data-talking="false">
+              <div id="liveAnimeRig" class="vn-rig-root relative w-[255px] h-[285px]" data-mood="neutral" data-pose="holding_coffee" data-talking="false">
 
                 <!-- Floating Mood Particles -->
                 <div id="rigParticles" class="absolute inset-0 pointer-events-none z-20">
@@ -516,6 +537,18 @@
                   <div class="mood-fx mood-fx-surprised hidden">
                     <span class="vn-particle absolute top-4 right-8 text-2xl font-bold text-amber-300">❗</span>
                     <span class="vn-particle-delay absolute top-8 left-8 text-lg">⚡</span>
+                  </div>
+                  <!-- Seductive Sultry Sparks -->
+                  <div class="mood-fx mood-fx-seductive hidden">
+                    <span class="vn-particle absolute top-6 left-7 text-xl">💋</span>
+                    <span class="vn-particle-delay absolute top-5 right-7 text-lg">💜</span>
+                    <span class="vn-particle absolute top-18 right-5 text-base">✨</span>
+                  </div>
+                  <!-- Passionate Intimate Flames & Hearts -->
+                  <div class="mood-fx mood-fx-passionate hidden">
+                    <span class="vn-particle absolute top-5 left-6 text-xl">❤️‍🔥</span>
+                    <span class="vn-particle-delay absolute top-4 right-7 text-xl">💋</span>
+                    <span class="vn-particle absolute top-16 right-4 text-lg">🔥</span>
                   </div>
                 </div>
 
@@ -594,6 +627,70 @@
                       <path d="M134,196 Q150,208 166,196" fill="none" stroke="#e2e8f0" stroke-width="1.8" />
                       <circle cx="150" cy="204" r="3.5" fill="#f8fafc" />
                     </g>
+
+                    <!-- OUTFIT 5: Office Smart Suit Blazer (Office / Consulting Work) -->
+                    <g id="outfit-office_suit" class="rig-outfit hidden">
+                      <!-- Crisp White Shirt Collar -->
+                      <path d="M116,200 L150,236 L184,200 L196,320 L104,320 Z" fill="#ffffff" />
+                      <!-- Tailored Navy/Charcoal Blazer -->
+                      <path d="M70,242 C76,210 105,198 130,200 L146,248 L142,320 L60,320 Z" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+                      <path d="M230,242 C224,210 195,198 170,200 L154,248 L158,320 L240,320 Z" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+                      <!-- Blazer Lapels & Gold Consultant Pin -->
+                      <path d="M126,200 L144,244 L132,250 L114,208 Z" fill="#334155" />
+                      <path d="M174,200 L156,244 L168,250 L186,208 Z" fill="#334155" />
+                      <circle cx="174" cy="232" r="3.2" fill="#fbbf24" />
+                    </g>
+
+                    <!-- OUTFIT 6: Romantic Off-Shoulder Date Blouse (Restaurants / Planetarium Date) -->
+                    <g id="outfit-date_blouse" class="rig-outfit hidden">
+                      <!-- Bare Shoulders & Collarbone -->
+                      <path d="M76,246 C84,214 112,202 150,202 C188,202 216,214 224,246 L234,320 L66,320 Z" fill="url(#skinGrad)" />
+                      <!-- Soft Cream Ruffled Off-Shoulder Blouse -->
+                      <path d="M74,248 Q150,226 226,248 L236,320 L64,320 Z" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.8" />
+                      <path d="M76,246 Q112,235 150,242 Q188,235 224,246" fill="none" stroke="#fda4af" stroke-width="3" stroke-linecap="round" />
+                      <!-- Sweet Rose Ribbon at Center -->
+                      <path d="M150,238 L138,233 L141,244 Z M150,238 L162,233 L159,244 Z" fill="#e11d48" />
+                      <circle cx="150" cy="238" r="3.2" fill="#be123c" />
+                    </g>
+
+                    <!-- OUTFIT 7: Cozy Oversized Boyfriend Shirt / Home Loungewear -->
+                    <g id="outfit-home_loungewear" class="rig-outfit hidden">
+                      <path d="M74,245 C82,214 112,202 150,202 C188,202 218,214 226,245 L236,320 L64,320 Z" fill="url(#skinGrad)" />
+                      <!-- Unbuttoned V-neck oversized white shirt slipping off one shoulder -->
+                      <path d="M68,242 C78,214 108,204 126,204 L150,248 L178,212 C202,216 222,226 232,248 L240,320 L60,320 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                      <line x1="150" y1="248" x2="150" y2="320" stroke="#e2e8f0" stroke-width="2" />
+                    </g>
+
+                    <!-- OUTFIT 8: Sultry Crimson Silk & Lace Sleepwear Lingerie (Bedroom Intimate) -->
+                    <g id="outfit-sleepwear_silk" class="rig-outfit hidden">
+                      <path d="M74,246 C82,214 112,202 150,202 C188,202 218,214 226,246 L236,320 L64,320 Z" fill="url(#skinGrad)" />
+                      <!-- Delicate Spaghetti Straps -->
+                      <line x1="106" y1="208" x2="114" y2="246" stroke="#881337" stroke-width="2.2" />
+                      <line x1="194" y1="208" x2="186" y2="246" stroke="#881337" stroke-width="2.2" />
+                      <!-- Silk Camisole with Lace Trim & Cleavage Contour -->
+                      <path d="M88,252 Q122,232 150,256 Q178,232 212,252 L224,320 L76,320 Z" fill="#9f1239" stroke="#fda4af" stroke-width="1.5" />
+                      <path d="M142,244 Q150,262 158,244" fill="none" stroke="#e5b8a6" stroke-width="1.6" opacity="0.8" />
+                    </g>
+
+                    <!-- OUTFIT 9: Wrapped White Bath Towel (Luxury Bath / Steamy Shower) -->
+                    <g id="outfit-bath_towel" class="rig-outfit hidden">
+                      <path d="M74,246 C82,214 112,202 150,202 C188,202 218,214 226,246 L236,320 L64,320 Z" fill="url(#skinGrad)" />
+                      <path d="M142,242 Q150,260 158,242" fill="none" stroke="#e5b8a6" stroke-width="1.6" />
+                      <path d="M84,256 Q150,244 216,256 L224,320 L76,320 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+                      <path d="M92,268 Q150,258 208,268" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+                    </g>
+
+                    <!-- OUTFIT 10: Intimate Bare Shoulders & Silk Sheet Embrace (Passionate Climax Scene) -->
+                    <g id="outfit-intimate_bare" class="rig-outfit hidden">
+                      <path d="M72,246 C80,212 110,200 150,200 C190,200 220,212 228,246 L238,320 L62,320 Z" fill="url(#skinGrad)" />
+                      <!-- Collarbone & Subtle Décolletage Shading -->
+                      <path d="M112,216 Q134,224 144,218 M188,216 Q166,224 156,218" fill="none" stroke="#e5b8a6" stroke-width="1.6" stroke-linecap="round" />
+                      <path d="M138,246 Q150,268 162,246" fill="none" stroke="#e0ad99" stroke-width="2" stroke-linecap="round" />
+                      <ellipse cx="122" cy="242" rx="18" ry="10" fill="url(#blushGrad)" opacity="0.45" />
+                      <ellipse cx="178" cy="242" rx="18" ry="10" fill="url(#blushGrad)" opacity="0.45" />
+                      <!-- Soft Draped Silk Sheet Edge at Very Bottom -->
+                      <path d="M76,286 Q150,272 224,286 L232,320 L68,320 Z" fill="#fff1f2" fill-opacity="0.88" stroke="#fecdd3" stroke-width="1.5" />
+                    </g>
                   </g>
 
                   <!-- Animated Head Group -->
@@ -652,6 +749,14 @@
                         <path d="M101,132 Q117,120 132,131" stroke="#241318" stroke-width="4" stroke-linecap="round" fill="none" />
                         <path d="M168,131 Q183,120 199,132" stroke="#241318" stroke-width="4" stroke-linecap="round" fill="none" />
 
+                        <!-- Sultry Half-Lidded Eyelids (Shown in seductive mood) -->
+                        <g id="eyesSeductiveLids" class="hidden">
+                          <path d="M101,132 Q117,121 133,131 L133,136 Q117,132 101,136 Z" fill="url(#skinGrad)" />
+                          <path d="M167,131 Q183,121 199,132 L199,136 Q183,132 167,136 Z" fill="url(#skinGrad)" />
+                          <path d="M101,135 Q117,131 133,135" stroke="#241318" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                          <path d="M167,135 Q183,131 199,135" stroke="#241318" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                        </g>
+
                         <!-- Sad Teardrops at Eye Corners -->
                         <g id="eyesSadTears" class="hidden">
                           <circle cx="105" cy="145" r="3.2" fill="#60a5fa" opacity="0.85" />
@@ -663,6 +768,16 @@
                       <g id="eyesHappyGroup" class="hidden" stroke="#2a161c" stroke-width="3.8" stroke-linecap="round" fill="none">
                         <path d="M103,137 Q117,123 131,137" />
                         <path d="M169,137 Q183,123 197,137" />
+                      </g>
+
+                      <!-- Passionate Soft Closed Kissing / Ecstasy Eyes -->
+                      <g id="eyesPassionateGroup" class="hidden" stroke="#2a161c" stroke-width="3.4" stroke-linecap="round" fill="none">
+                        <path d="M103,135 Q117,144 131,135" />
+                        <path d="M169,135 Q183,144 197,135" />
+                        <line x1="108" y1="140" x2="105" y2="144" stroke-width="2" />
+                        <line x1="117" y1="142" x2="117" y2="146" stroke-width="2" />
+                        <line x1="183" y1="142" x2="183" y2="146" stroke-width="2" />
+                        <line x1="192" y1="140" x2="195" y2="144" stroke-width="2" />
                       </g>
                     </g>
 
@@ -685,6 +800,10 @@
                         <path id="mouth-sad" class="hidden" d="M141,172 Q150,165 159,172" stroke="#b55d6c" stroke-width="2.4" stroke-linecap="round" fill="none" />
                         <!-- Surprised 'o' mouth -->
                         <ellipse id="mouth-surprised" class="hidden" cx="150" cy="169" rx="5.5" ry="6.5" fill="#e05a74" stroke="#9e2a45" stroke-width="2" />
+                        <!-- Seductive glossy parted lips -->
+                        <path id="mouth-seductive" class="hidden" d="M141,168 Q150,175 159,168 Q150,164 141,168 Z" fill="#e11d48" stroke="#9f1239" stroke-width="1.6" />
+                        <!-- Passionate panting / kissing parted lips -->
+                        <ellipse id="mouth-passionate" class="hidden" cx="150" cy="169" rx="6.2" ry="4.5" fill="#f43f5e" stroke="#9f1239" stroke-width="1.8" />
                       </g>
 
                       <!-- Animated Lip-Sync Mouth (Active while streaming or playing TTS audio) -->
@@ -770,6 +889,80 @@
                     <!-- POSE 8: serving_counter (Hands Clasped Neatly at Waist) -->
                     <g id="pose-serving_counter" class="rig-pose hidden">
                       <ellipse cx="150" cy="292" rx="18" ry="9" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                    </g>
+
+                    <!-- POSE 9: office_clipboard (Holding Consulting Tablet / Document Folder) -->
+                    <g id="pose-office_clipboard" class="rig-pose hidden">
+                      <rect x="114" y="236" width="72" height="54" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+                      <rect x="120" y="242" width="60" height="42" rx="3" fill="#f8fafc" />
+                      <line x1="128" y1="252" x2="168" y2="252" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" />
+                      <line x1="128" y1="262" x2="172" y2="262" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+                      <line x1="128" y1="272" x2="156" y2="272" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+                      <ellipse cx="114" cy="264" rx="10" ry="7" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                      <ellipse cx="186" cy="264" rx="10" ry="7" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                    </g>
+
+                    <!-- POSE 10: dining_chopsticks (Holding Japanese Bowl & Chopsticks with Unagi/Saba) -->
+                    <g id="pose-dining_chopsticks" class="rig-pose hidden">
+                      <!-- Japanese Lacquer Bowl -->
+                      <path d="M106,272 L166,272 L158,302 C154,308 118,308 114,302 Z" fill="#1e1b18" stroke="#dc2626" stroke-width="2" />
+                      <path d="M114,272 Q136,262 158,272" fill="#fef3c7" />
+                      <!-- Chopsticks & Grilled Fish Piece -->
+                      <line x1="146" y1="238" x2="196" y2="256" stroke="#b45309" stroke-width="2.8" stroke-linecap="round" />
+                      <line x1="146" y1="244" x2="196" y2="252" stroke="#b45309" stroke-width="2.8" stroke-linecap="round" />
+                      <rect x="138" y="234" width="16" height="10" rx="4" fill="#d97706" stroke="#92400e" stroke-width="1.2" />
+                      <ellipse cx="114" cy="284" rx="9" ry="7" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                      <ellipse cx="184" cy="252" rx="10" ry="7" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                    </g>
+
+                    <!-- POSE 11: feeding_food (Offering Bite of Food Forward Towards User's Mouth) -->
+                    <g id="pose-feeding_food" class="rig-pose hidden">
+                      <line x1="138" y1="222" x2="188" y2="246" stroke="#b45309" stroke-width="3" stroke-linecap="round" />
+                      <line x1="138" y1="228" x2="188" y2="240" stroke="#b45309" stroke-width="3" stroke-linecap="round" />
+                      <!-- Bite of tasty food held forward with cute sparkle -->
+                      <rect x="126" y="216" width="20" height="13" rx="5" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" />
+                      <ellipse cx="180" cy="242" rx="11" ry="8" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.5" />
+                      <!-- Left hand cupped under to catch crumbs -->
+                      <path d="M118,244 Q136,252 154,244" fill="none" stroke="url(#skinGrad)" stroke-width="8" stroke-linecap="round" />
+                    </g>
+
+                    <!-- POSE 12: cheers_glass (Raising Wine / Cocktail Glass for a Toast) -->
+                    <g id="pose-cheers_glass" class="rig-pose hidden">
+                      <path d="M158,224 L186,224 L178,248 C175,254 169,254 166,248 Z" fill="#fda4af" fill-opacity="0.45" stroke="#f8fafc" stroke-width="1.8" />
+                      <path d="M161,232 L183,232 L177,247 C175,251 169,251 167,247 Z" fill="#e11d48" fill-opacity="0.8" />
+                      <line x1="172" y1="252" x2="172" y2="276" stroke="#f8fafc" stroke-width="2.2" />
+                      <ellipse cx="172" cy="276" rx="12" ry="3.5" fill="#f8fafc" />
+                      <ellipse cx="176" cy="262" rx="10" ry="7" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                    </g>
+
+                    <!-- POSE 13: hugging_embrace (Arms Reached Out Warmly Embracing / Hugging Close) -->
+                    <g id="pose-hugging_embrace" class="rig-pose hidden">
+                      <path d="M90,264 C112,242 136,246 150,258 C164,246 188,242 210,264" fill="none" stroke="url(#skinGrad)" stroke-width="16" stroke-linecap="round" />
+                      <ellipse cx="136" cy="256" rx="12" ry="8" transform="rotate(-15 136 256)" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                      <ellipse cx="164" cy="256" rx="12" ry="8" transform="rotate(15 164 256)" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                    </g>
+
+                    <!-- POSE 14: arms_crossed_tease (Arms Crossed Playfully / Teasing Pout) -->
+                    <g id="pose-arms_crossed_tease" class="rig-pose hidden">
+                      <path d="M104,268 Q150,256 196,268" fill="none" stroke="url(#skinGrad)" stroke-width="15" stroke-linecap="round" />
+                      <ellipse cx="116" cy="264" rx="11" ry="7" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                      <ellipse cx="184" cy="264" rx="11" ry="7" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                    </g>
+
+                    <!-- POSE 15: shy_covering_face (Both Hands Raised Covering Blushing Cheeks) -->
+                    <g id="pose-shy_covering_face" class="rig-pose hidden">
+                      <path d="M112,262 L114,174 M188,262 L186,174" stroke="url(#skinGrad)" stroke-width="13" stroke-linecap="round" />
+                      <ellipse cx="114" cy="166" rx="12" ry="15" transform="rotate(12 114 166)" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                      <ellipse cx="186" cy="166" rx="12" ry="15" transform="rotate(-12 186 166)" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                    </g>
+
+                    <!-- POSE 16: intimate_touch (Arms Reaching Up Wrapping Around Your Neck in Passionate Intimacy) -->
+                    <g id="pose-intimate_touch" class="rig-pose hidden">
+                      <circle cx="150" cy="242" r="46" fill="url(#blushGrad)" opacity="0.5" />
+                      <path d="M98,258 C92,216 106,184 122,168" fill="none" stroke="url(#skinGrad)" stroke-width="14" stroke-linecap="round" />
+                      <path d="M202,258 C208,216 194,184 178,168" fill="none" stroke="url(#skinGrad)" stroke-width="14" stroke-linecap="round" />
+                      <ellipse cx="124" cy="166" rx="9" ry="7" transform="rotate(-25 124 166)" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
+                      <ellipse cx="176" cy="166" rx="9" ry="7" transform="rotate(25 176 166)" fill="url(#skinGrad)" stroke="#dca894" stroke-width="1.4" />
                     </g>
                   </g>
                 </svg>
@@ -898,7 +1091,7 @@
   <audio id="ttsPlayer" class="hidden"></audio>
 
   <script>
-    const MOODS = ["neutral", "happy", "shy", "pout", "sad", "surprised"];
+    const MOODS = ["neutral", "happy", "shy", "pout", "sad", "surprised", "seductive", "passionate"];
     const state = {
       pin: sessionStorage.getItem("velvetlog_pin") || "",
       characters: [],
@@ -1140,22 +1333,32 @@
 
       const MOOD_LABELS_TH = {
         neutral: "ปกติ (Neutral)",
-        happy: "ยิ้มแย้ม (Happy)",
+        happy: "ร่าเริง (Happy)",
         shy: "เขินอาย (Shy)",
-        pout: "งอน/ค้อน (Pout)",
-        sad: "อ่อนไหว (Sad)",
-        surprised: "ตกใจ (Surprised)"
+        pout: "งอน/หยอก (Pout)",
+        sad: "ซึ้งใจ/อ่อนไหว (Sad)",
+        surprised: "ตกใจ (Surprised)",
+        seductive: "เย้ายวน (Seductive)",
+        passionate: "เร่าร้อน (Passionate)"
       };
 
       const POSE_LABELS_TH = {
+        office_clipboard: "💼 ถือแฟ้มงานคอนซัลต์",
+        dining_chopsticks: "🥢 คีบอาหารญี่ปุ่น",
+        feeding_food: "🍱 ป้อนอาหารให้ชิม",
+        cheers_glass: "🍷 ยกแก้วชนดื่ม",
         holding_coffee: "☕ ถือแก้วลาเต้ร้อน",
-        wiping_towel: "🧣 ซับผมด้วยผ้าขนหนู",
-        holding_hands: "🤝 กุมมือใกล้ชิด",
+        wiping_towel: "🧣 ซับผม/เช็ดหน้าให้",
+        holding_hands: "🤝 กุมมือแนบแน่น",
         touching_lips: "💋 แตะริมฝีปากเขิน",
-        leaning_close: "✨ โน้มตัวเข้าใกล้",
+        leaning_close: "✨ โน้มตัวเข้าใกล้ชิด",
         resting_chin: "💭 เท้าคางสบตา",
+        hugging_embrace: "🫂 โอบกอดแนบชิด",
+        arms_crossed_tease: "😤 กอดอกหยอกเย้า",
+        shy_covering_face: "🙈 ปิดหน้าเขินจัด",
         umbrella_walk: "☂️ กางร่มเดินเคียงกัน",
-        serving_counter: "🏠 ยืนต้อนรับ"
+        serving_counter: "🏠 ยืนต้อนรับ",
+        intimate_touch: "❤️‍🔥 สัมผัสเร่าร้อนแนบชิด"
       };
 
       $("stageCharName").textContent = char.name;
@@ -1256,6 +1459,14 @@
     }
 
     const STORY_SCENES = {
+      office_desk: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/office_desk.png",
+      japanese_restaurant: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/japanese_restaurant.png",
+      italian_restaurant: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/italian_restaurant.png",
+      planetarium_aurora: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/planetarium_aurora.png",
+      car_interior_night: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/car_interior_night.png",
+      cocktail_bar: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cocktail_bar.png",
+      bedroom_intimate: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/bedroom_intimate.png",
+      luxury_bath: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/luxury_bath.png",
       cafe_counter: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_rain.png",
       cafe_rain: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_rain.png",
       cafe_table: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_table.png",
@@ -1267,6 +1478,8 @@
       park_day: "https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/park_day.png"
     };
 
+    const RAINY_SCENES = new Set(["street_rain", "cafe_counter", "cafe_rain", "cafe_window_seat"]);
+
     function resolveSituationalVisualState(char, session, lastAssistant) {
       const savedVisual = char?.memory_ledger?.visual_state || {};
       const latestText = `${lastAssistant?.content || ""} ${session?.scene_note || ""}`;
@@ -1274,61 +1487,103 @@
 
       // 1. Determine Scene ID from latest action/location flow
       let scene_id = savedVisual.scene_id || "cafe_table";
-      if (/ระเบียง|ดาดฟ้า|ชมดาว|ลมกลางคืน/.test(latestText)) {
+      if (/อ่างอาบน้ำ|ห้องน้ำ|ฝักบัว|อาบน้ำ|ฟองสบู่|แช่น้ำ/.test(latestText)) {
+        scene_id = "luxury_bath";
+      } else if (/เตียง|ห้องนอน|หมอน|ผ้าห่ม|ชุดนอน|นอนกอด|ซุกอกบนเตียง|ขึ้นเตียง|ถอดเสื้อ|เปลื้องผ้า|จูบเร่าร้อน|ร่วมรัก/.test(latestText)) {
+        scene_id = "bedroom_intimate";
+      } else if (/ในรถ|เบาะรถ|ขับรถ|พวงมาลัย|ลานจอดรถ|คอนโซลรถ/.test(latestText)) {
+        scene_id = "car_interior_night";
+      } else if (/ท้องฟ้าจำลอง|แสงเหนือ|ออโรร่า|ดูดาว|โดมดาว/.test(latestText)) {
+        scene_id = "planetarium_aurora";
+      } else if (/พิซซ่า|ทรัฟเฟิล|โฟร์ชีส|เตาฟืน|ร้านอิตาเลียน|พาสต้า/.test(latestText)) {
+        scene_id = "italian_restaurant";
+      } else if (/อาหารญี่ปุ่น|ซาบะ|ปลาไหล|วาซาบิ|ตะเกียบ|ซูชิ|ซาชิมิ|อิซากายะ|ข้าวญี่ปุ่น/.test(latestText)) {
+        scene_id = "japanese_restaurant";
+      } else if (/บาร์|ค็อกเทล|ไวน์|ชนแก้ว|เลานจ์|รูฟท็อป/.test(latestText)) {
+        scene_id = "cocktail_bar";
+      } else if (/ออฟฟิศ|ออฟฟิส|ห้องประชุม|คอนซัลต์|consult|โปรเจกต์|โต๊ะทำงาน|บริษัท|ลูกค้าซื้อโปรเจกต์/.test(latestText)) {
+        scene_id = "office_desk";
+      } else if (/ระเบียง|ดาดฟ้า|ชมวิวเมือง|ลมกลางคืน/.test(latestText)) {
         scene_id = "balcony_night";
-      } else if (/สวน|ต้นไม้|ม้านั่ง|แดดออก|ฝนหยุด|เดินเล่นในสวน/.test(latestText)) {
+      } else if (/สวน|ต้นไม้|ม้านั่ง|แดดออก|เดินเล่นในสวน/.test(latestText)) {
         scene_id = "park_day";
-      } else if (/ห้องพัก|ห้องนอน|ชั้นบน|โซฟาในห้อง|เตียง|ขึ้นห้อง/.test(latestText)) {
+      } else if (/ห้องนั่งเล่น|คอนโด|ห้องพัก|โซฟาในห้อง|ขึ้นห้อง/.test(latestText)) {
         scene_id = "cozy_room";
-      } else if (/ถนน|หน้าร้าน|กางร่ม|เดินตากฝน|เดินออกนอกร้าน|ทางเดิน|ฟุตบาท/.test(latestText)) {
+      } else if (/ถนน|หน้าร้าน|กางร่ม|เดินตากฝน|เดินออกนอกร้าน|ทางเดิน|ฟุตบาท|ข้ามถนน/.test(latestText)) {
         scene_id = "street_rain";
-      } else if (/ค่ำ|มืด|ดึก|ปิดร้าน|แสงเทียน|กลางคืน|หัวค่ำ/.test(latestText)) {
+      } else if (/ค่ำ|มืด|ดึก|ปิดร้าน|แสงเทียน|กลางคืน/.test(latestText) && /กาแฟ|คาเฟ่/.test(fullContext)) {
         scene_id = "cafe_evening";
-      } else if (/โซฟาริมหน้าต่าง|มุมหน้าต่าง|เบาะนุ่ม/.test(latestText)) {
+      } else if (/โซฟาริมหน้าต่าง|มุมหน้าต่าง/.test(latestText)) {
         scene_id = "cafe_window_seat";
       } else if (/หลังเคาน์เตอร์|เครื่องชง|บาริสต้า|ดริปกาแฟ/.test(latestText)) {
         scene_id = "cafe_counter";
-      } else if (/โต๊ะ|แก้วลาเต้|ฟองนม|ผ้าขนหนู|นั่งพัก|จิบ|ดื่ม|กุมมือ|จับมือ|โน้มตัว/.test(fullContext)) {
-        scene_id = "cafe_table";
+      } else if (!savedVisual.scene_id && /ออฟฟิศ|ออฟฟิส|consult/.test(fullContext)) {
+        scene_id = "office_desk";
       }
 
       // 2. Determine Action Pose from latest narrative action
       let action_pose = savedVisual.action_pose || "holding_coffee";
-      if (/กางร่ม|ถือร่ม|ร่มคันเดียว/.test(latestText) || scene_id === "street_rain") {
+      if (/จูบ|ดูดดื่ม|ลูบไล้|ปลดกระดุม|ถอด|เปลื้อง|โอบรอบคอ|บดเบียด|ซุกไซ้|คราง|เร่าร้อน|แนบเนื้อ/.test(latestText)) {
+        action_pose = "intimate_touch";
+      } else if (/ป้อน|อ้าปาก|คำแรก|ส่งเข้าปากให้|ชิมสิ/.test(latestText)) {
+        action_pose = "feeding_food";
+      } else if (/ตะเกียบ|คีบ|ข้าวหน้าปลาไหล|ซาบะ|ทาโกะ|กินข้าว|เคี้ยวตุ้ย|ตักข้าว/.test(latestText) || scene_id === "japanese_restaurant") {
+        action_pose = "dining_chopsticks";
+      } else if (/ชนแก้ว|ยกแก้วไวน์|ค็อกเทล|ดื่มฉลอง/.test(latestText) || scene_id === "cocktail_bar") {
+        action_pose = "cheers_glass";
+      } else if (/กอด|สวมกอด|ซบไหล่|ซบอก|อ้อมกอด/.test(latestText)) {
+        action_pose = "hugging_embrace";
+      } else if (/ปิดหน้า|มุดโต๊ะ|เขินจนจะบ้า|แก้มแทบระเบิด/.test(latestText)) {
+        action_pose = "shy_covering_face";
+      } else if (/กอดอก|แก้มป่อง|งอน|เชิดหน้า|หมั่นไส้|แกล้งโวยวาย/.test(latestText)) {
+        action_pose = "arms_crossed_tease";
+      } else if (/แฟ้ม|เอกสาร|พรีเซนต์|โปรเจกต์|คอนซัลต์|แท็บเล็ต/.test(latestText) && scene_id === "office_desk") {
+        action_pose = "office_clipboard";
+      } else if (/กางร่ม|ถือร่ม|ร่มคันเดียว/.test(latestText) || scene_id === "street_rain") {
         action_pose = "umbrella_walk";
       } else if (/ผ้าขนหนู|ซับผม|เช็ดผม|เช็ดหน้า|ซับเบาๆ/.test(latestText)) {
         action_pose = "wiping_towel";
-      } else if (/ริมฝีปาก|ฟองนม|มุมปาก|จูบ|แตะปาก|เม้มริมฝีปาก/.test(latestText)) {
+      } else if (/ริมฝีปาก|ฟองนม|มุมปาก|แตะปาก|เม้มริมฝีปาก|เช็ดมุมปาก/.test(latestText)) {
         action_pose = "touching_lips";
-      } else if (/จับมือ|กุมมือ|บีบมือ|ประสานมือ|วางทับบนมือ|หลังมือ/.test(latestText)) {
+      } else if (/จับมือ|กุมมือ|บีบมือ|ประสานมือ|ปลายนิ้ว|ใต้โต๊ะ/.test(latestText)) {
         action_pose = "holding_hands";
-      } else if (/โน้มตัว|ขยับเข้ามาใกล้|โน้มใบหน้า|ชิด|กระซิบ|สบตาใกล้/.test(latestText)) {
+      } else if (/โน้มตัว|ขยับเข้ามาใกล้|โน้มใบหน้า|ชิด|กระซิบ|ข้างหู/.test(latestText)) {
         action_pose = "leaning_close";
       } else if (/เท้าคาง|วางศอก/.test(latestText)) {
         action_pose = "resting_chin";
       } else if (/วางแก้ว|ยืนต้อนรับ|หลังเคาน์เตอร์/.test(latestText)) {
         action_pose = "serving_counter";
-      } else if (/ลาเต้|กาแฟ|ยกแก้ว|จิบ|ชิม|ดื่ม/.test(latestText)) {
+      } else if (/ลาเต้|กาแฟ|ยกแก้ว|จิบ/.test(latestText)) {
         action_pose = "holding_coffee";
       }
 
       // 3. Determine Outfit based on scene & context
-      let outfit = savedVisual.outfit || "barista_apron";
-      if (scene_id === "street_rain" || scene_id === "park_day" || /เสื้อโค้ท|ผ้าพันคอ/.test(latestText)) {
-        outfit = "raincoat";
-      } else if (scene_id === "cozy_room" || /ชุดไปรเวท|ถอดผ้ากันเปื้อน|คาร์ดิแกน|เลิกงาน/.test(latestText)) {
-        outfit = "casual_cardigan";
-      } else if (scene_id === "balcony_night" || /ชุดเดรส|ดินเนอร์/.test(latestText)) {
+      let outfit = savedVisual.outfit || "casual_cardigan";
+      if (/เปลือย|ถอดเสื้อ|เปลื้องผ้า|ไร้เสื้อผ้า|แนบเนื้อ/.test(latestText) || (scene_id === "bedroom_intimate" && action_pose === "intimate_touch")) {
+        outfit = "intimate_bare";
+      } else if (scene_id === "luxury_bath" || /ผ้าเช็ดตัว|อาบน้ำ/.test(latestText)) {
+        outfit = "bath_towel";
+      } else if (scene_id === "bedroom_intimate" || /ชุดนอน|ผ้าซาติน|ลูกไม้/.test(latestText)) {
+        outfit = "sleepwear_silk";
+      } else if (scene_id === "cozy_room" || /เสื้อเชิ้ตตัวโคร่ง|ชุดอยู่บ้าน/.test(latestText)) {
+        outfit = "home_loungewear";
+      } else if (scene_id === "office_desk" || /ชุดพนักงานออฟฟิส|ชุดสูท|ชุดทำงาน/.test(latestText)) {
+        outfit = "office_suit";
+      } else if (["japanese_restaurant", "italian_restaurant", "planetarium_aurora"].includes(scene_id)) {
+        outfit = "date_blouse";
+      } else if (["cocktail_bar", "balcony_night"].includes(scene_id) || /ชุดเดรส|ดินเนอร์หรู/.test(latestText)) {
         outfit = "evening_dress";
-      } else {
+      } else if (["street_rain", "park_day"].includes(scene_id) || /เสื้อโค้ท|ผ้าพันคอ/.test(latestText)) {
+        outfit = "raincoat";
+      } else if (["cafe_counter", "cafe_table", "cafe_window_seat", "cafe_evening"].includes(scene_id) && /บาริสต้า|ผ้ากันเปื้อน|ริน/.test(fullContext)) {
         outfit = "barista_apron";
       }
 
       // 4. Determine Camera Distance based on intimacy of action
       let camera_distance = "normal";
-      if (["touching_lips", "leaning_close", "holding_hands", "wiping_towel"].includes(action_pose)) {
+      if (["intimate_touch", "hugging_embrace", "touching_lips", "leaning_close", "holding_hands", "feeding_food", "wiping_towel"].includes(action_pose)) {
         camera_distance = "closeup";
-      } else if (["street_rain", "park_day", "balcony_night"].includes(scene_id)) {
+      } else if (["street_rain", "park_day", "balcony_night", "planetarium_aurora"].includes(scene_id)) {
         camera_distance = "wide";
       }
 
@@ -1352,9 +1607,18 @@
         el.classList.toggle("hidden", el.id !== `pose-${visual.action_pose}`);
       });
 
+      // Update whole-body posture attribute
+      const rig = $("liveAnimeRig");
+      if (rig) {
+        rig.dataset.pose = visual.action_pose;
+      }
+
       // Toggle special action props (Milk foam dot on lips & Umbrella canopy)
       $("headFoamDot")?.classList.toggle("hidden", visual.action_pose !== "touching_lips");
       $("poseUmbrellaCanopy")?.classList.toggle("hidden", visual.action_pose !== "umbrella_walk");
+
+      // Toggle Rain overlay only on rainy scenes
+      $("stageRainLayer")?.classList.toggle("hidden", !RAINY_SCENES.has(visual.scene_id));
 
       // Set virtual camera framing on character stage
       const stageCharWrap = $("stagePortraitFallback");
@@ -1369,17 +1633,23 @@
       }
       const sample = String(text || "");
       if (!sample) return fallbackMood || "neutral";
-      if (/เขิน|แก้มแดง|แดงระเรื่อ|แดงจัด|หลบสายตา|ใจเต้น|สั่นพร่า|เม้มริมฝีปาก|อาย/.test(sample)) return "shy";
-      if (/งอน|ค้อน|แก้มป่อง|แกล้งดุ|ทำเป็นดุ|บ่นอุบ|เชิดหน้า/.test(sample)) return "pout";
-      if (/ตกใจ|ชะงัก|เบิกตากว้าง|สะดุ้ง|สำลัก|คาดไม่ถึง/.test(sample)) return "surprised";
+      if (/เร่าร้อน|จูบดูดดื่ม|หอบหายใจ|คราง|บดเบียด|ซุกไซ้|เปลื้องผ้า|ปรารถนาอย่างแรงกล้า/.test(sample)) return "passionate";
+      if (/เย้ายวน|สายตาหวานฉ่ำ|ยั่วยวน|กระซิบเสียงพร่า|ลูบไล้|เชิญชวน/.test(sample)) return "seductive";
+      if (/เขิน|แก้มแดง|แดงระเรื่อ|แดงก่ำ|แดงจัด|หลบสายตา|ใจเต้น|สั่นพร่า|เม้มริมฝีปาก|อาย/.test(sample)) return "shy";
+      if (/งอน|ค้อน|แก้มป่อง|แกล้งดุ|ทำเป็นดุ|บ่นอุบ|เชิดหน้า|หมั่นเขี้ยว|หมั่นไส้/.test(sample)) return "pout";
+      if (/ตกใจ|ชะงัก|เบิกตากว้าง|สะดุ้ง|สำลัก|คาดไม่ถึง|ร้องเสียงหลง/.test(sample)) return "surprised";
       if (/เศร้า|น้ำตา|ร้องไห้|เหงา|น้อยใจ|เสียงสั่นเครือ/.test(sample)) return "sad";
-      if (/ยิ้ม|หัวเราะ|ดีใจ|มีความสุข|ตาเป็นประกาย|เอ็นดู/.test(sample)) return "happy";
+      if (/ยิ้ม|หัวเราะ|ดีใจ|มีความสุข|ตาเป็นประกาย|เอ็นดู|คิกคัก|อร่อย/.test(sample)) return "happy";
       return fallbackMood || "neutral";
     }
 
     function formatDialogueHtml(rawText) {
-      const safe = escapeHtml(rawText || "");
-      return safe.replace(/\*([^*]+)\*/g, '<span style="color:#475569;font-style:italic;font-weight:400;">*$1*</span>');
+      const cleaned = String(rawText || "").replace(/(.)\1{3,}/g, "$1$1$1");
+      const safe = escapeHtml(cleaned);
+      // Highlight *...* narrative in soft slate italic, and "..." spoken dialogue in bold indigo-navy
+      return safe
+        .replace(/\*([^*]+)\*/g, '<span style="color:#64748b;font-style:italic;font-weight:400;">*$1*</span>')
+        .replace(/&quot;([^&]+)&quot;/g, '<span style="color:#0f172a;font-weight:700;">&quot;$1&quot;</span>');
     }
 
     function setCharacterTalking(isTalking) {
@@ -1405,9 +1675,12 @@
         if (mEl) mEl.classList.toggle("hidden", m !== cleanMood);
       });
 
-      // Toggle eyes (Happy uses arched closed eyes, others use open anime eyes)
-      $("eyesOpenGroup")?.classList.toggle("hidden", cleanMood === "happy");
+      // Toggle eyes (Happy uses arched eyes, Passionate uses closed kissing eyes, others use open anime eyes)
+      const isClosedEyeMood = cleanMood === "happy" || cleanMood === "passionate";
+      $("eyesOpenGroup")?.classList.toggle("hidden", isClosedEyeMood);
       $("eyesHappyGroup")?.classList.toggle("hidden", cleanMood !== "happy");
+      $("eyesPassionateGroup")?.classList.toggle("hidden", cleanMood !== "passionate");
+      $("eyesSeductiveLids")?.classList.toggle("hidden", cleanMood !== "seductive");
       $("eyesSadTears")?.classList.toggle("hidden", cleanMood !== "sad");
 
       // Shift eye gaze & blush intensity
@@ -1416,22 +1689,24 @@
       const shyLines = $("rigShyLines");
       if (irises) {
         if (cleanMood === "shy") irises.setAttribute("transform", "translate(-3, 1)");
+        else if (cleanMood === "seductive") irises.setAttribute("transform", "translate(0, 1.5)");
         else if (cleanMood === "pout") irises.setAttribute("transform", "translate(3, -1)");
         else if (cleanMood === "surprised") irises.setAttribute("transform", "scale(0.94) translate(9, 8)");
         else irises.setAttribute("transform", "translate(0, 0)");
       }
       if (blush) {
-        blush.setAttribute("opacity", cleanMood === "shy" ? "0.95" : cleanMood === "happy" || cleanMood === "pout" ? "0.7" : "0.4");
+        const highBlush = ["shy", "seductive", "passionate"].includes(cleanMood);
+        blush.setAttribute("opacity", highBlush ? "0.95" : cleanMood === "happy" || cleanMood === "pout" ? "0.7" : "0.4");
       }
       if (shyLines) {
-        shyLines.classList.toggle("hidden", cleanMood !== "shy");
+        shyLines.classList.toggle("hidden", !["shy", "passionate"].includes(cleanMood));
       }
 
       // Morph eyebrow angles per emotion
       const bL = $("browLeft");
       const bR = $("browRight");
       if (bL && bR) {
-        if (cleanMood === "shy" || cleanMood === "sad") {
+        if (["shy", "sad", "passionate", "seductive"].includes(cleanMood)) {
           bL.setAttribute("d", "M103,118 Q117,113 131,110");
           bR.setAttribute("d", "M169,110 Q183,113 197,118");
         } else if (cleanMood === "pout") {

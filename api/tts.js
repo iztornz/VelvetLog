@@ -22,18 +22,72 @@ function pcmToWav(pcmBuffer, sampleRate = 24000, channels = 1, bitDepth = 16) {
   return Buffer.concat([header, pcmBuffer]);
 }
 
+/**
+ * สกัดเฉพาะ "บทสนทนาที่ตัวละครพูดออกมา" (Spoken Dialogue Only)
+ * - ตัดบทบรรยายใน *...* และ (...) ออกทั้งหมด
+ * - หากมีข้อความในเครื่องหมายคำพูด "..." หรือ “...” จะดึงเฉพาะข้อความในเครื่องหมายคำพูดมาอ่านเท่านั้น
+ *   โดยตัดเนื้อหาบรรยายกิริยา/ฉาก/ความคิดนอกเครื่องหมายคำพูดทิ้ง 100%
+ * - ลดตัวอักษรที่ลากยาวเกินจริง (เช่น "โอ๊ยยยยยยยย" -> "โอ๊ยย") เพื่อให้อ่านออกเสียงเป็นธรรมชาติ
+ */
+export function extractSpokenDialogue(rawContent) {
+  const raw = String(rawContent || "").trim();
+  if (!raw) return "";
+
+  // 1. ตัดบล็อกบรรยาย *...* และวงเล็บ (...) ออกก่อน
+  const withoutStage = raw
+    .replace(/\*[^*]*\*/g, "\n")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\*\*([^*]+)\*\*/g, "$1");
+
+  // 2. ค้นหาประโยคคำพูดในเครื่องหมายคำพูด "..." หรือ “...”
+  const quotedSegments = [];
+  const quoteRegex = /["“]([^"”]+)["”]/g;
+  let match;
+  while ((match = quoteRegex.exec(withoutStage)) !== null) {
+    const seg = match[1].trim();
+    if (seg) quotedSegments.push(seg);
+  }
+
+  let candidate = "";
+  if (quotedSegments.length > 0) {
+    candidate = quotedSegments.join(" ");
+  } else {
+    // กรณีข้อความสั้นที่ไม่ได้ใส่เครื่องหมายคำพูด ให้กรองย่อหน้าบรรยายกิริยาออก
+    const lines = withoutStage
+      .split(/\r?\n+/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const spokenLines = lines.filter(
+      (line) =>
+        !/^(ฉัน|เธอ|เขา|ริน|เม)(พยักหน้า|ชะงัก|หันไป|ยกมือ|ยิ้ม|หัวเราะ|มอง|เดิน|ค่อยๆ|สูดลมหายใจ|ก้มหน้า|เงยหน้า|ขยับ|ซบ|กอด|จูบ|สัมผัส)/.test(
+          line
+        )
+    );
+    candidate = (spokenLines.length ? spokenLines : lines).join(" ");
+  }
+
+  // 3. ทำความสะอาดเครื่องหมายและลดตัวอักษรลากยาวเกิน 2 ตัวติดกัน
+  return (
+    candidate
+      .replace(/['’]/g, "")
+      .replace(/(.)\1{2,}/g, "$1$1")
+      .replace(/\s+/g, " ")
+      .trim() || raw.replace(/(.)\1{2,}/g, "$1$1").slice(0, 300)
+  );
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
   if (!verifyPin(req, res)) return;
 
-  const { message_id } = req.body || {};
+  const { message_id, force } = req.body || {};
   if (!message_id) return res.status(400).json({ error: "message_id is required." });
 
   const supabase = getSupabase();
   const ai = getGenAI();
 
   try {
-    // 1. ตรวจสอบ Cache ก่อน — หากเคยสร้างเสียงแล้วคืน URL ทันที (ต้นทุน 0.00 THB)
+    // 1. ตรวจสอบ Cache ก่อน — หากเคยสร้างเสียงแล้วคืน URL ทันที (ยกเว้นสั่ง force)
     const { data: msg, error: mErr } = await supabase
       .from("messages")
       .select("id, content, audio_url, mood_tag, characters(voice_name)")
@@ -41,18 +95,14 @@ export default async function handler(req, res) {
       .single();
     if (mErr || !msg) return res.status(404).json({ error: "Message not found." });
 
-    if (msg.audio_url) {
+    if (msg.audio_url && !force) {
       return res.status(200).json({ audio_url: msg.audio_url, cached: true });
     }
 
     const voiceName = msg.characters?.voice_name || "Aoede";
-    const spokenText =
-      msg.content
-        .replace(/\*[^*]+\*/g, " ")
-        .replace(/\s+/g, " ")
-        .trim() || msg.content.trim();
+    const spokenText = extractSpokenDialogue(msg.content);
 
-    // 2. เรียก Gemini 3.8 Flash Lite TTS อ่านเฉพาะบทสนทนาโดยไม่มีคำสั่งนำ
+    // 2. เรียก Gemini 3.8 Flash Lite TTS อ่านเฉพาะบทพูดล้วนๆ โดยไม่อ่าน details
     const ttsResp = await ai.models.generateContent({
       model: "gemini-3.8-flash-lite-tts",
       contents: spokenText,
@@ -97,7 +147,7 @@ export default async function handler(req, res) {
       .update({ audio_url: audioUrl })
       .eq("id", msg.id);
 
-    return res.status(200).json({ audio_url: audioUrl, cached: false });
+    return res.status(200).json({ audio_url: audioUrl, spoken_text: spokenText, cached: false });
   } catch (err) {
     console.error("tts API error:", err);
     return res.status(500).json({ error: err.message || "TTS generation failed." });
