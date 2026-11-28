@@ -1,4 +1,9 @@
-import { verifyPin, getSupabase, getGenAI, embedText } from "./_lib/clients.js";
+import { verifyPin, getSupabase, getGenAI } from "./_lib/clients.js";
+import {
+  FREE_MODEL_POOL,
+  buildQuotaSummary,
+  recordModelQuotaUsage
+} from "./_lib/quota.js";
 
 const STATE_START = "<<<STATE>>>";
 const STATE_END = "<<<END>>>";
@@ -82,7 +87,10 @@ function sanitizeHistoricalText(text) {
 }
 
 function buildSystemInstruction(character, session, archiveMemories, literarySensualMode = false) {
-  const ledgerJson = JSON.stringify(character.memory_ledger || {}, null, 2);
+  const cleanLedger = { ...(character.memory_ledger || {}) };
+  delete cleanLedger.quota_tracker;
+  const ledgerJson = JSON.stringify(cleanLedger, null, 2);
+
   const recallBlock = archiveMemories.length
     ? archiveMemories
         .map(
@@ -178,7 +186,9 @@ function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed
   ) {
     nextScene = "bedroom_intimate";
     nextPose = "intimate_touch";
-    const isExplicit = /ถอด|เปลื้อง|แนบเนื้อ|ร่วมรัก|ปรนเปรอ|เซ็กส์|หน้าอก|สะโพก|คราง/.test(cleanUserMsg) || prevVisual.outfit === "intimate_bare";
+    const isExplicit =
+      /ถอด|เปลื้อง|แนบเนื้อ|ร่วมรัก|ปรนเปรอ|เซ็กส์|หน้าอก|สะโพก|คราง/.test(cleanUserMsg) ||
+      prevVisual.outfit === "intimate_bare";
     nextOutfit = isExplicit ? "intimate_bare" : "sleepwear_silk";
     nextMood = "passionate";
     nextCamera = "closeup";
@@ -209,48 +219,6 @@ function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed
       `ช้อนตัวอุ้ม${cName}จากโซฟาเดินเข้าไปในห้องนอน`,
       `ชวน${cName}ไปแช่น้ำอุ่นในอ่างอาบน้ำด้วยกันก่อน`
     ];
-  } else if (/รถ|ขับรถ|เช็กบิล|ออกเดินทาง|ไปส่ง/.test(cleanUserMsg)) {
-    nextScene = "car_interior_night";
-    nextPose = "leaning_close";
-    nextOutfit = prevVisual.outfit || "office_suit";
-    nextMood = "seductive";
-    nextCamera = "closeup";
-    sceneNote = `${cName}นั่งเคียงข้าง${userNick}ในรถยนต์ส่วนตัวท่ามกลางแสงไฟยามค่ำคืน`;
-    narrative = `*ภายในห้องโดยสารรถยนต์ที่เงียบสงบ มีเพียงแสงไฟโบเก้จากถนนยามค่ำคืนส่องลอดกระจกเข้ามา ${cName}ปลดเข็มขัดนิรภัยออกช้าๆ แล้วเอี้ยวตัวข้ามคอนโซลกลางเข้ามาใกล้${userNick}จนปลายจมูกแทบชนกัน กลิ่นน้ำหอมอ่อนๆ จากซอกคอของเธอชวนให้ใจเต้นแรง*`;
-    dialogue = `"คืนนี้${cName}ยังไม่อยากให้${userNick}รีบกลับเลย... เลี้ยวแวะขึ้นไปนั่งเล่นที่คอนโดของ${cName}ก่อนไหมล่ะ หรืออยากแวะดื่มค็อกเทลกันต่อดี?"`;
-    choices = [
-      `เลี้ยวรถพา${cName}ขึ้นไปต่อที่คอนโดของเธอทันที`,
-      `ดึง${cName}เข้ามาจูบอย่างดูดดื่มในรถก่อนออกตัว`,
-      `พาเธอแวะบาร์ค็อกเทลรูฟท็อปบรรยากาศโรแมนติก`
-    ];
-  } else if (/บาร์|ไวน์|ดื่ม|ค็อกเทล|ระเบียง|ดาดฟ้า/.test(cleanUserMsg)) {
-    nextScene = /ระเบียง|ดาดฟ้า/.test(cleanUserMsg) ? "balcony_night" : "cocktail_bar";
-    nextPose = "cheers_glass";
-    nextOutfit = "evening_dress";
-    nextMood = "seductive";
-    nextCamera = "normal";
-    sceneNote = `${cName}ยกแก้วไวน์ชนกับ${userNick}ท่ามกลางวิวเมืองยามค่ำคืน`;
-    narrative = `*แสงไฟระยิบระยับของตึกระฟ้าทอดยาวอยู่เบื้องหลังขณะที่${cName}ยกแก้วไวน์แดงขึ้นชนกับแก้วของ${userNick}เบาๆ พวงแก้มเนียนขึ้นสีชมพูระเรื่อจากฤทธิ์แอลกอฮอล์ เธอวางมืออีกข้างลงบนต้นขาของ${userNick}อย่างแนบเนียนพร้อมรอยยิ้มทรงเสน่ห์*`;
-    dialogue = `"ชนแก้วให้กับค่ำคืนพิเศษของเราสองคนนะ${userNick}... พอดื่มแก้วนี้หมดแล้ว คืนนี้${userNick}ต้องตามใจ${cName}ทุกอย่างด้วยล่ะ"`;
-    choices = [
-      `โอบเอวเธอเข้ามาชิดแล้วกระซิบถามว่าอยากให้ตามใจเรื่องอะไร`,
-      `พาเธอจากบาร์กลับไปที่ห้องนอนในคอนโดทันที`,
-      `ดึงเธอเข้ามาจูบรับลมกลางคืนที่ริมระเบียง`
-    ];
-  } else if (/งาน|ออฟฟิศ|ประชุม|คอนซัลต์|โปรเจกต์|ลูกค้า/.test(cleanUserMsg)) {
-    nextScene = "office_desk";
-    nextPose = "office_clipboard";
-    nextOutfit = "office_suit";
-    nextMood = "happy";
-    nextCamera = "normal";
-    sceneNote = `${cName}ในชุดสูทเบลเซอร์กำลังคุยเรื่องงานคอนซัลต์กับ${userNick}`;
-    narrative = `*${cName}ในชุดเบลเซอร์สีกรมท่าสุดสมาร์ทและสร้อยคอไม้กางเขนเงินขยับเก้าอี้เข้ามาชิดกับ${userNick} มือหนึ่งถือแท็บเล็ตสรุปแผนโปรเจกต์ ส่วนไหล่ของเธอแอบพิงซบไหล่ของ${userNick}อย่างสนิทสนมเกินกว่าเพื่อนร่วมงานทั่วไป*`;
-    dialogue = `"เรื่องงานคอนซัลต์น่ะ มี${userNick}เป็นคู่หูซะอย่าง ${cName}จัดการเรียบร้อยอยู่แล้ว! ว่าแต่พอเคลียร์งานเสร็จแล้ว เย็นนี้${userNick}ต้องให้รางวัล${cName}ชุดใหญ่เลยนะตกลงไหม?"`;
-    choices = [
-      `ดึงมือ${cName}มากุมไว้แล้วสัญญาว่าจะตามใจเธอทั้งคืน`,
-      `ชวนเธอเลิกงานแล้วขึ้นรถไปคอนโดด้วยกันเลย`,
-      `แกล้งหยอกว่าอยากได้รางวัลเป็นจูบหรือมื้อค่ำสุดหรู`
-    ];
   } else {
     nextPose = "leaning_close";
     nextMood = "shy";
@@ -277,43 +245,11 @@ function buildAdaptiveContextualReply(character, session, cleanUserMsg, turnSeed
   })}${STATE_END}`;
 }
 
-async function compactMemoryLedger(ai, supabase, character, recentTurns) {
-  const transcript = recentTurns
-    .map((m) => `${m.role === "user" ? "ผู้ใช้" : character.name}: ${sanitizeHistoricalText(m.content)}`)
-    .join("\n");
-
-  const prompt = `อัปเดต Memory Ledger ปัจจุบันจากบทสนทนาล่าสุด โดยคงข้อเท็จจริงเดิมไว้และเพิ่มเฉพาะข้อเท็จจริงถาวรใหม่ ตอบเป็น JSON ล้วนตามโครงสร้างเดิมเท่านั้น
-
-Ledger เดิม:
-${JSON.stringify(character.memory_ledger || {})}
-
-บทสนทนาล่าสุด:
-${transcript}`;
-
-  try {
-    const result = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents: prompt,
-      config: { temperature: 0.2, maxOutputTokens: 1024 }
-    });
-    const raw = (result.text || "").replace(/```json|```/g, "").trim();
-    const parsed = JSON.parse(raw);
-    await supabase
-      .from("characters")
-      .update({ memory_ledger: parsed, updated_at: new Date().toISOString() })
-      .eq("id", character.id);
-    return parsed;
-  } catch (err) {
-    console.error("Ledger compaction skipped:", err?.message || err);
-    return null;
-  }
-}
-
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
   if (!verifyPin(req, res)) return;
 
-  const { session_id, user_message } = req.body || {};
+  const { session_id, user_message, preferred_model } = req.body || {};
   if (!session_id || !String(user_message || "").trim()) {
     return res.status(400).json({ error: "session_id and user_message are required." });
   }
@@ -332,8 +268,7 @@ export default async function handler(req, res) {
   try {
     const cleanUserMsg = String(user_message).trim();
 
-    // โหลด Session + Character และดึง 39 ข้อความล่าสุดพร้อมกันในรอบเดียว
-    const embedPromise = embedText(ai, cleanUserMsg);
+    // 1. โหลด Session + Character และดึง 39 ข้อความล่าสุดพร้อมกัน (ไม่เรียก Paid Embedding API เพื่อประหยัดโควต้า 100%)
     const [{ data: session, error: sErr }, { data: recentDesc, error: rErr }] = await Promise.all([
       supabase.from("sessions").select("*, characters(*)").eq("id", session_id).single(),
       supabase
@@ -352,11 +287,10 @@ export default async function handler(req, res) {
       .filter((m) => m.content && String(m.content).trim().length > 0)
       .reverse()
       .map((m) => ({ ...m, content: sanitizeHistoricalText(m.content) }));
-    const excludeIds = priorMessages.map((m) => m.id);
+    const excludeIds = new Set(priorMessages.map((m) => m.id));
 
-    // บันทึกข้อความผู้ใช้ลง PostgreSQL แบบขนาน
+    // บันทึกข้อความผู้ใช้ลง PostgreSQL แบบ Zero-Cost (ไม่หักโควต้า Embedding)
     const userSavePromise = (async () => {
-      const userEmbedding = await embedPromise;
       const { data: savedUserMsg, error: uInsertErr } = await supabase
         .from("messages")
         .insert({
@@ -364,26 +298,27 @@ export default async function handler(req, res) {
           character_id: character.id,
           role: "user",
           content: cleanUserMsg,
-          embedding: userEmbedding
+          embedding: null
         })
         .select("id, created_at")
         .single();
       if (uInsertErr) throw uInsertErr;
-      return { savedUserMsg, userEmbedding };
+      return { savedUserMsg };
     })();
 
-    // Tier 3: ค้นหาความจำเก่าด้วย pgvector เฉพาะเมื่อบทสนทนามีข้อความเกินหน้าต่าง 39 ข้อความล่าสุด
+    // Tier 3 Zero-Cost SQL Keyword Recall (ค้นหาความจำเก่าใน PostgreSQL โดยไม่เสียโควต้า API)
     let archiveMemories = [];
     if (priorMessages.length >= 39) {
-      const userEmbedding = await embedPromise;
-      if (userEmbedding) {
-        const { data: recalled } = await supabase.rpc("match_session_messages", {
-          p_session_id: session_id,
-          p_query_embedding: userEmbedding,
-          p_match_count: 6,
-          p_exclude_ids: excludeIds
-        });
-        archiveMemories = (recalled || []).filter((r) => r.similarity >= 0.55);
+      const keyword = cleanUserMsg.split(/\s+/)[0]?.slice(0, 24) || "";
+      if (keyword.length >= 2) {
+        const { data: sqlMatches } = await supabase
+          .from("messages")
+          .select("id, role, content, created_at")
+          .eq("session_id", session_id)
+          .ilike("content", `%${keyword}%`)
+          .order("created_at", { ascending: false })
+          .limit(12);
+        archiveMemories = (sqlMatches || []).filter((m) => !excludeIds.has(m.id)).slice(0, 5);
       }
     }
 
@@ -401,10 +336,18 @@ export default async function handler(req, res) {
 
     const promptInput = `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nตอบกลับในฐานะ ${character.name} (ใส่บทบรรยายใน *...* และใส่คำพูดใน "..." พร้อมบล็อก ${STATE_START}...${STATE_END} ท้ายข้อความ):`;
 
+    // จัดลำดับ Free-Tier Model Pool โดยเริ่มจากโมเดลฟรีที่ผู้ใช้เลือก (หรือโมเดลฟรีที่ยังมีโควต้าเหลือ)
+    const currentQuotaSummary = buildQuotaSummary(character.memory_ledger || {}, preferred_model);
+    const primaryFreeId = currentQuotaSummary.active_model.id;
+    const orderedFreeModels = [
+      primaryFreeId,
+      ...FREE_MODEL_POOL.map((m) => m.id).filter((id) => id !== primaryFreeId)
+    ];
+
     let fullRaw = "";
     let emittedLength = 0;
     let inStateBlock = false;
-    let geminiQuotaDepleted = false;
+    let usedFreeModelId = primaryFreeId;
     const GUARD_TAIL = STATE_START.length;
 
     const consumeStream = async (activeStream) => {
@@ -431,51 +374,44 @@ export default async function handler(req, res) {
       }
     };
 
-    // Stage 1: เรียก Gemini 2.5 Flash (ครอบด้วย try/catch ทั้งการสร้าง stream และการอ่าน chunk)
-    try {
-      const stream = await ai.models.generateContentStream({
-        model: "gemini-2.5-flash",
-        contents: promptInput,
-        config: {
-          systemInstruction,
-          temperature: 0.82,
-          maxOutputTokens: 1536,
-          thinkingConfig: { thinkingBudget: 0 },
-          safetySettings: ROLEPLAY_SAFETY_SETTINGS
-        }
-      });
-      await consumeStream(stream);
-    } catch (streamErr) {
-      const msg = String(streamErr?.message || streamErr || "");
-      if (streamErr?.status === 402 || msg.includes("402") || msg.includes("prepayment credits")) {
-        geminiQuotaDepleted = true;
-      }
-      console.warn("Primary Gemini stream skipped:", msg.slice(0, 140));
-    }
-
-    // Stage 2: หากไม่ได้ติดเรื่องเครดิต 402 แต่คำตอบว่างเพราะตัวกรอง ให้ลองโหมดภาษาภาพพจน์นิยายโรมานซ์ผู้ใหญ่
-    if (!fullRaw.trim() && !geminiQuotaDepleted) {
-      const sensualSystemInstruction = buildSystemInstruction(character, session, archiveMemories, true);
-      const sensualPrompt = `ประวัติการสนทนาล่าสุด:\n${conversationText}\n\nเขียนฉากตอบสนองของ ${character.name} ต่อการกระทำล่าสุดของผู้ใช้อย่างเร่าร้อน ลึกซึ้ง ถึงอารมณ์ และต่อเนื่องเป็นธรรมชาติด้วยภาษาภาพพจน์นิยายโรมานซ์ผู้ใหญ่ (ใส่บทบรรยายใน *...* และใส่คำพูดใน "..." พร้อมบล็อก ${STATE_START}...${STATE_END} ท้ายข้อความ):`;
+    // วนเรียกเฉพาะโมเดลใน Free-Tier Pool (฿0.00) หากตัวแรกโควต้าเต็มหรือติดตัวกรอง จะสลับไปตัวถัดไปอัตโนมัติ
+    for (const modelId of orderedFreeModels) {
+      if (fullRaw.trim()) break;
       try {
-        const fallbackStream = await ai.models.generateContentStream({
-          model: "gemini-3.8-flash",
-          contents: sensualPrompt,
-          config: {
-            systemInstruction: sensualSystemInstruction,
-            temperature: 0.85,
-            maxOutputTokens: 1536,
-            thinkingConfig: { thinkingBudget: 0 },
-            safetySettings: ROLEPLAY_SAFETY_SETTINGS
-          }
+        const isGemma = modelId.startsWith("gemma-");
+        const config = isGemma
+          ? {
+              temperature: 0.82,
+              maxOutputTokens: 1536,
+              safetySettings: ROLEPLAY_SAFETY_SETTINGS
+            }
+          : {
+              systemInstruction,
+              temperature: 0.82,
+              maxOutputTokens: 1536,
+              thinkingConfig: { thinkingBudget: 0 },
+              safetySettings: ROLEPLAY_SAFETY_SETTINGS
+            };
+        const contentsPayload = isGemma
+          ? `${systemInstruction}\n\n${promptInput}`
+          : promptInput;
+
+        const stream = await ai.models.generateContentStream({
+          model: modelId,
+          contents: contentsPayload,
+          config
         });
-        await consumeStream(fallbackStream);
-      } catch (fbErr) {
-        console.warn("Secondary Gemini fallback skipped:", String(fbErr?.message || fbErr).slice(0, 120));
+        await consumeStream(stream);
+        if (fullRaw.trim()) {
+          usedFreeModelId = modelId;
+          break;
+        }
+      } catch (err) {
+        console.warn(`Free model ${modelId} failover:`, String(err?.message || err).slice(0, 120));
       }
     }
 
-    // Stage 3: Adaptive Context-Aware Story & 18+ Intimate Roleplay Engine (ทำงานทันทีโดยไม่ขึ้น Error แม้คีย์ Gemini เครดิตหมด)
+    // Fallback สุดท้ายหากทุกโมเดลใน Pool ติดตัวกรองเนื้อหาผู้ใหญ่เข้มข้น
     if (!fullRaw.trim()) {
       fullRaw = buildAdaptiveContextualReply(character, session, cleanUserMsg, session.turn_count || 0);
       const stateIdx = fullRaw.indexOf(STATE_START);
@@ -545,11 +481,13 @@ export default async function handler(req, res) {
       camera_distance: parsedState.camera_distance
     };
 
-    // บันทึกคำตอบ AI + อัปเดตสถานะ Session และ Character แบบขนานทั้งหมด
+    // บันทึกการใช้โควต้าโมเดลฟรี 1 ครั้ง และคำนวณโควต้าคงเหลือ + วันที่รีเฟรช
+    const updatedQuotaSummary = recordModelQuotaUsage(currentLedger, usedFreeModelId);
+
+    // บันทึกคำตอบ AI + อัปเดตสถานะ Session และ Character แบบขนานทั้งหมด (Zero-Cost ไม่เรียก Embedding)
     const [, savedAssistantRes] = await Promise.all([
       userSavePromise,
       (async () => {
-        const assistantEmbedding = geminiQuotaDepleted ? null : await embedText(ai, cleanReply);
         const { data: savedAssistant, error: aInsertErr } = await supabase
           .from("messages")
           .insert({
@@ -559,7 +497,7 @@ export default async function handler(req, res) {
             content: cleanReply,
             mood_tag: parsedState.mood,
             choices: parsedState.choices,
-            embedding: assistantEmbedding
+            embedding: null
           })
           .select("id, created_at")
           .single();
@@ -581,17 +519,6 @@ export default async function handler(req, res) {
         .eq("id", character.id)
     ]);
 
-    let updatedLedger = currentLedger;
-    if (!geminiQuotaDepleted && nextTurnCount % 15 === 0) {
-      const compacted = await compactMemoryLedger(
-        ai,
-        supabase,
-        { ...character, memory_ledger: currentLedger },
-        [...tier1Messages.slice(-20), { role: "assistant", content: cleanReply }]
-      );
-      if (compacted) updatedLedger = compacted;
-    }
-
     sendEvent({
       type: "done",
       message_id: savedAssistantRes.id,
@@ -601,7 +528,9 @@ export default async function handler(req, res) {
       scene_note: parsedState.scene_note,
       choices: parsedState.choices,
       turn_count: nextTurnCount,
-      memory_ledger: updatedLedger
+      memory_ledger: currentLedger,
+      quota_summary: updatedQuotaSummary,
+      used_model: usedFreeModelId
     });
     res.end();
   } catch (err) {

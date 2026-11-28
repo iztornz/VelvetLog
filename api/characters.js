@@ -1,4 +1,5 @@
 import { verifyPin, getSupabase } from "./_lib/clients.js";
+import { buildQuotaSummary, FREE_MODEL_POOL } from "./_lib/quota.js";
 
 export default async function handler(req, res) {
   if (!verifyPin(req, res)) return;
@@ -6,7 +7,7 @@ export default async function handler(req, res) {
   const { action } = req.query;
 
   try {
-    // 1. ดึงรายการตัวละครทั้งหมด + Session ล่าสุด
+    // 1. ดึงรายการตัวละครทั้งหมด + Session ล่าสุด + สถานะโควต้าโมเดลฟรีและวันที่รีเฟรช
     if (req.method === "GET" && (!action || action === "bootstrap")) {
       const [{ data: characters, error: cErr }, { data: sessions, error: sErr }] =
         await Promise.all([
@@ -15,7 +16,39 @@ export default async function handler(req, res) {
         ]);
       if (cErr) throw cErr;
       if (sErr) throw sErr;
-      return res.status(200).json({ characters: characters || [], sessions: sessions || [] });
+      const firstLedger = characters?.[0]?.memory_ledger || {};
+      const quotaSummary = buildQuotaSummary(firstLedger);
+      return res.status(200).json({
+        characters: characters || [],
+        sessions: sessions || [],
+        quota_summary: quotaSummary
+      });
+    }
+
+    // 1.5 สลับโมเดลฟรีคุณภาพสูงใน Free-Tier Pool
+    if (req.method === "POST" && action === "select_free_model") {
+      const { character_id, model_id } = req.body || {};
+      const validModel = FREE_MODEL_POOL.find((m) => m.id === model_id);
+      if (!validModel) return res.status(400).json({ error: "Invalid free model selection." });
+
+      if (character_id) {
+        const { data: char } = await supabase
+          .from("characters")
+          .select("memory_ledger")
+          .eq("id", character_id)
+          .single();
+        const ledger = char?.memory_ledger || {};
+        ledger.quota_tracker = {
+          ...(ledger.quota_tracker || {}),
+          active_model: validModel.id
+        };
+        await supabase
+          .from("characters")
+          .update({ memory_ledger: ledger, updated_at: new Date().toISOString() })
+          .eq("id", character_id);
+        return res.status(200).json({ quota_summary: buildQuotaSummary(ledger, validModel.id) });
+      }
+      return res.status(200).json({ quota_summary: buildQuotaSummary({}, validModel.id) });
     }
 
     // 2. ดึงประวัติแชท 100% ของ Session (ไม่มีการตัดข้อความเก่าทิ้ง)
@@ -43,7 +76,12 @@ export default async function handler(req, res) {
         voice_name: String(payload.voice_name || "Aoede").trim(),
         background_url: String(payload.background_url || "").trim(),
         expressions: payload.expressions || {
-          neutral: "", happy: "", shy: "", pout: "", sad: "", surprised: ""
+          neutral: "",
+          happy: "",
+          shy: "",
+          pout: "",
+          sad: "",
+          surprised: ""
         },
         updated_at: new Date().toISOString()
       };

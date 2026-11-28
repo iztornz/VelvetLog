@@ -402,6 +402,52 @@
         <div id="sessionList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
       </div>
 
+      <!-- Free-Tier Model Pool & Quota + Refresh Date Panel -->
+      <div class="neu-well p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#1e293b] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Free-Tier AI Quota</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">ฟรี ฿0.00</span>
+        </div>
+
+        <div class="space-y-1">
+          <label for="freeModelSelect" class="text-[11px] font-semibold text-[#475569]">โมเดลฟรีคุณภาพสูง (สลับอัตโนมัติ)</label>
+          <select id="freeModelSelect" class="neu-pill-input w-full px-3 py-1.5 text-xs font-semibold text-[#0f172a]">
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash (ฟรี • 500/วัน)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (ฟรี • 1,500/วัน)</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (ฟรี • 500/วัน)</option>
+            <option value="gemma-4-31b-it">Gemma 4 31B IT (ฟรี • 1,500/วัน)</option>
+          </select>
+        </div>
+
+        <div class="neu-card-inner p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-[#475569] font-medium">โควต้าโมเดลนี้วันนี้</span>
+            <span id="activeModelQuotaBadge" class="mono-metric font-bold text-[#1d4ed8]">500 / 500</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div id="activeModelQuotaBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-[#475569]">
+            <span>โควต้าฟรีรวม 4 โมเดล:</span>
+            <span id="poolTotalQuotaBadge" class="mono-metric font-semibold text-[#0f172a]">4,000 / 4,000 ครั้ง</span>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-[#475569]">
+            <span>เสียงพากย์ (Voice TTS):</span>
+            <span class="font-semibold text-emerald-700">ฟรีไม่จำกัด (฿0)</span>
+          </div>
+        </div>
+
+        <div class="neu-card-inner p-2.5 space-y-1 bg-slate-50">
+          <div class="text-[10px] font-bold uppercase tracking-wide text-[#475569]">รอบรีเฟรชโควต้าถัดไป (Refresh Date)</div>
+          <div id="quotaRefreshDateText" class="text-xs font-bold text-[#0f172a]">29 พ.ย. 2026 เวลา 14:00 น.</div>
+          <div id="quotaRefreshCountdownText" class="text-[11px] font-semibold text-[#1d4ed8]">อีก 15 ชม. 20 นาที (รีเฟรชทุกวัน 14:00 น.)</div>
+          <div class="text-[10px] text-[#64748b]">โควต้ารายนาที (15–30 RPM) รีเฟรชทุก 60 วินาที</div>
+        </div>
+      </div>
+
       <!-- Tier 2 Memory Ledger Summary -->
       <div class="neu-well p-4 space-y-2.5">
         <div class="flex items-center justify-between">
@@ -425,12 +471,20 @@
     <!-- Tier 2: Main Content Area -->
     <main class="lg:col-span-9 flex flex-col gap-5 min-h-0">
 
-      <!-- Top Header with Sub-Navigation Tabs & Search -->
+      <!-- Top Header with Sub-Navigation Tabs, Live Quota Pill & Search -->
       <header class="neu-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <button id="tabDrama" class="neu-cta px-4 py-2 text-xs font-semibold">Drama view</button>
           <button id="tabNovel" class="neu-btn px-4 py-2 text-xs font-semibold">Novel archive</button>
           <button id="editActiveCharBtn" class="neu-btn px-4 py-2 text-xs font-medium hidden">Edit character</button>
+          <div id="headerQuotaPill" class="px-3.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-2" style="background:#ffffff;border:1.5px solid #cbd5e1;color:#0f172a;">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="headerModelName">Gemini 3.8 Flash (ฟรี ฿0)</span>
+            <span class="text-slate-400">•</span>
+            <span id="headerQuotaRemaining" class="mono-metric text-[#1d4ed8] font-bold">คงเหลือ 500/500</span>
+            <span class="text-slate-400 hidden sm:inline">•</span>
+            <span id="headerRefreshShort" class="text-[#475569] hidden sm:inline">รีเฟรช 14:00 น.</span>
+          </div>
         </div>
 
         <div class="flex items-center gap-4 flex-1 justify-end">
@@ -1255,7 +1309,9 @@
       autoSpeak: false,
       streaming: false,
       searchQuery: "",
-      expressionDraft: {}
+      expressionDraft: {},
+      preferredFreeModel: "gemini-3.8-flash",
+      quotaSummary: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1353,10 +1409,56 @@
       return res.url;
     }
 
+    function renderQuotaStatus(q) {
+      if (!q) return;
+      state.quotaSummary = q;
+      const active = q.active_model || {};
+      if (active.id) {
+        state.preferredFreeModel = active.id;
+        if ($("freeModelSelect")) $("freeModelSelect").value = active.id;
+      }
+
+      // Update dropdown option labels with live remaining counts
+      if ($("freeModelSelect") && Array.isArray(q.models)) {
+        Array.from($("freeModelSelect").options).forEach((opt) => {
+          const found = q.models.find((m) => m.id === opt.value);
+          if (found) {
+            opt.textContent = `${found.label.replace(" (Free Tier)", "").replace(" (Free Open-Weights)", "")} (ฟรี • เหลือ ${found.remaining_today}/${found.daily_limit})`;
+          }
+        });
+      }
+
+      if ($("activeModelQuotaBadge")) {
+        $("activeModelQuotaBadge").textContent = `เหลือ ${active.remaining_today ?? 500} / ${active.daily_limit ?? 500} ครั้ง (${active.percent_remaining ?? 100}%)`;
+      }
+      if ($("activeModelQuotaBar")) {
+        $("activeModelQuotaBar").style.width = `${Math.max(4, active.percent_remaining ?? 100)}%`;
+      }
+      if ($("poolTotalQuotaBadge")) {
+        $("poolTotalQuotaBadge").textContent = `${(q.pool_total_remaining ?? 4000).toLocaleString()} / ${(q.pool_total_limit ?? 4000).toLocaleString()} ครั้ง/วัน`;
+      }
+      if ($("quotaRefreshDateText")) {
+        $("quotaRefreshDateText").textContent = q.refresh_date_th || "รีเฟรชทุกวัน เวลา 14:00 น.";
+      }
+      if ($("quotaRefreshCountdownText")) {
+        $("quotaRefreshCountdownText").textContent = `${q.refresh_countdown_th || ""} (รีเซ็ต 100% เวลา 14:00 น.)`;
+      }
+      if ($("headerModelName")) {
+        $("headerModelName").textContent = `${(active.label || "Gemini 3.8 Flash").replace(" (Free Tier)", "")} • ฟรี ฿0`;
+      }
+      if ($("headerQuotaRemaining")) {
+        $("headerQuotaRemaining").textContent = `คงเหลือ ${active.remaining_today ?? 500}/${active.daily_limit ?? 500}`;
+      }
+      if ($("headerRefreshShort")) {
+        $("headerRefreshShort").textContent = `รีเฟรช ${q.refresh_date_th || "14:00 น."}`;
+      }
+    }
+
     async function bootstrap() {
       const data = await apiFetch("/api/characters?action=bootstrap");
       state.characters = data.characters;
       state.sessions = data.sessions;
+      if (data.quota_summary) renderQuotaStatus(data.quota_summary);
 
       if (!state.activeCharId && state.characters.length) {
         state.activeCharId = state.characters[0].id;
@@ -1920,7 +2022,11 @@
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-app-pin": state.pin },
-          body: JSON.stringify({ session_id: state.activeSessionId, user_message: text })
+          body: JSON.stringify({
+            session_id: state.activeSessionId,
+            user_message: text,
+            preferred_model: state.preferredFreeModel
+          })
         });
         if (!response.ok) throw new Error("Chat stream failed.");
 
@@ -1967,6 +2073,7 @@
               }
               const char = getActiveChar();
               if (char && evt.memory_ledger) char.memory_ledger = evt.memory_ledger;
+              if (evt.quota_summary) renderQuotaStatus(evt.quota_summary);
               renderSidebar();
               renderStage();
               if (state.autoSpeak && tempAssistant.id) {
@@ -2008,6 +2115,22 @@
     });
 
     $("dismissErrorBtn").onclick = () => $("inlineErrorBanner").classList.add("hidden");
+
+    if ($("freeModelSelect")) {
+      $("freeModelSelect").addEventListener("change", async (e) => {
+        const model_id = e.target.value;
+        state.preferredFreeModel = model_id;
+        try {
+          const res = await apiFetch("/api/characters?action=select_free_model", {
+            method: "POST",
+            body: JSON.stringify({ character_id: state.activeCharId, model_id })
+          });
+          if (res.quota_summary) renderQuotaStatus(res.quota_summary);
+        } catch (err) {
+          showInlineError(err.message);
+        }
+      });
+    }
 
     $("tabDrama").onclick = () => {
       state.viewMode = "drama";
