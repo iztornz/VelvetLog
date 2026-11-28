@@ -428,8 +428,8 @@
         </div>
 
         <!-- Drama View (Visual Novel Mode) -->
-        <div id="dramaView" class="hidden flex-1 flex flex-col gap-4 min-h-0">
-          <div id="vnStage" class="relative rounded-2xl overflow-hidden flex-1 min-h-[420px] flex items-end justify-center border-2 border-white shadow-inner select-none" style="background: #1e1b2e;">
+        <div id="dramaView" class="hidden flex-1 flex flex-col gap-3.5 min-h-0">
+          <div id="vnStage" class="relative rounded-2xl overflow-hidden min-h-[320px] h-[340px] flex items-end justify-center border-2 border-white shadow-inner select-none" style="background: #1e1b2e;">
             <!-- Story-Related Scene Background Image -->
             <img id="stageBgImg" src="https://dwgmiyidssslnacfeghm.supabase.co/storage/v1/object/public/character-assets/scenes/cafe_table.png" alt="Scene background" class="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
 
@@ -444,10 +444,10 @@
               </svg>
             </div>
 
-            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-black/25 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none"></div>
 
             <!-- Read-Only Story Situation & Automatic Emotion Header -->
-            <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
+            <div class="absolute top-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
               <div class="px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-2" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span id="stageCharName">Character</span>
@@ -458,12 +458,12 @@
               <span id="stageSceneNote" class="px-4 py-1.5 rounded-full text-xs font-medium truncate max-w-md" style="background: rgba(15, 23, 42, 0.9); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.45);"></span>
             </div>
 
-            <!-- Uploaded Custom Portrait (animated with breathing & situational mood) -->
-            <img id="stagePortraitImg" src="" alt="Character portrait" class="hidden relative z-10 max-h-[340px] mb-28 object-contain drop-shadow-2xl vn-rig-root" />
+            <!-- Uploaded Custom Portrait (animated with breathing & situational mood, unobstructed) -->
+            <img id="stagePortraitImg" src="" alt="Character portrait" class="hidden relative z-10 max-h-[295px] mb-0 object-contain drop-shadow-2xl vn-rig-root" />
 
-            <!-- Built-in Live2D-Style Expressive Anime Character Rig (100% Driven by Story Flow) -->
-            <div id="stagePortraitFallback" class="relative z-10 mb-24 flex flex-col items-center justify-end">
-              <div id="liveAnimeRig" class="vn-rig-root relative w-[270px] h-[300px]" data-mood="neutral" data-talking="false">
+            <!-- Built-in Live2D-Style Expressive Anime Character Rig (Full View at Bottom of Stage, Unobstructed) -->
+            <div id="stagePortraitFallback" class="relative z-10 mb-0 flex flex-col items-center justify-end">
+              <div id="liveAnimeRig" class="vn-rig-root relative w-[255px] h-[285px]" data-mood="neutral" data-talking="false">
 
                 <!-- Floating Mood Particles -->
                 <div id="rigParticles" class="absolute inset-0 pointer-events-none z-20">
@@ -665,21 +665,21 @@
                 </svg>
               </div>
             </div>
+          </div>
 
-            <!-- High-Contrast Solid Visual Novel Dialogue Box -->
-            <div class="absolute bottom-4 left-4 right-4 z-20 rounded-2xl p-4 space-y-2" style="background: #ffffff; color: #0f172a; border: 2px solid #cbd5e1; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.55);">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                <div class="flex items-center gap-2">
-                  <span id="dramaSpeaker" class="text-xs font-extrabold uppercase tracking-wide" style="color: #1d4ed8;">—</span>
-                  <span id="dramaTypingBadge" class="hidden text-[11px] font-semibold text-indigo-600 animate-pulse">กำลังพูด...</span>
-                </div>
-                <button id="dramaSpeakBtn" class="neu-btn px-3.5 py-1 text-xs font-semibold flex items-center gap-1.5 hidden" style="background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8;">
-                  <svg class="w-3.5 h-3.5 text-[#1d4ed8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                  <span>ฟังเสียงพูด</span>
-                </button>
+          <!-- Dedicated High-Contrast Dialogue Box Below Stage (Never Covers Character) -->
+          <div id="vnDialogueBox" class="rounded-2xl p-4 space-y-2" style="background: #ffffff; color: #0f172a; border: 2px solid #cbd5e1; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+              <div class="flex items-center gap-2">
+                <span id="dramaSpeaker" class="text-xs font-extrabold uppercase tracking-wide" style="color: #1d4ed8;">—</span>
+                <span id="dramaTypingBadge" class="hidden text-[11px] font-semibold text-indigo-600 animate-pulse">กำลังพูด...</span>
               </div>
-              <div id="dramaDialogueText" class="text-[15px] font-medium leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap" style="color: #0f172a;"></div>
+              <button id="dramaSpeakBtn" class="neu-btn px-3.5 py-1 text-xs font-semibold flex items-center gap-1.5 hidden" style="background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8;">
+                <svg class="w-3.5 h-3.5 text-[#1d4ed8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                <span>ฟังเสียงพูด</span>
+              </button>
             </div>
+            <div id="dramaDialogueText" class="text-[15px] font-medium leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap" style="color: #0f172a;"></div>
           </div>
 
           <!-- Suggested Choices -->
